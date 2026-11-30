@@ -28,7 +28,9 @@ dbus
 # ── GNOME Desktop (core only) ────────────────────────────────────────────────
 gnome-shell
 gnome-session
-gnome-control-center
+system-settings
+pulsar-ui
+pulsaros-symbols
 gnome-terminal
 xwayland
 xserver-xorg-core

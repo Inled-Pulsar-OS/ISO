@@ -286,6 +286,9 @@ echo "🧹 Liberando y desmontando recursos residuales previos..."
 # Desactivar posibles swapfiles residuales en cualquier subdirectorio de build
 find "$SCRIPT_DIR/build" -name "swapfile" -exec swapoff {} + 2>/dev/null || true
 
+# Eliminar descargas incompletas (.part) en cachés de pacman
+find /home/*/.cache /root/.cache -name "pulsaros-pacman*" -type d -exec find {} -name "*.part" -delete \; 2>/dev/null || true
+
 # Desmontar de forma segura todos los puntos de montaje vinculados bajo $SCRIPT_DIR/build
 if [ -r /proc/self/mounts ]; then
     awk '$2 ~ "^'"$SCRIPT_DIR/build"'/" || $2 == "'"$SCRIPT_DIR/build"'" {print $2}' /proc/self/mounts 2>/dev/null | sort -r | while read -r mp; do

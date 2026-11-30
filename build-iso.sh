@@ -516,6 +516,7 @@ ISO_STAGING="$BUILD_DIR/iso-staging-${VARIANT_NAME}-${BOOTLOADER}"
 # Pacman cache dir per build variant & bootloader to avoid parallel download/lock collisions
 PACMAN_CACHE_DIR="$ORIGINAL_HOME/.cache/pulsaros-pacman-${VARIANT_NAME}-${BOOTLOADER}"
 mkdir -p "$PACMAN_CACHE_DIR"
+rm -f "$PACMAN_CACHE_DIR"/*.part 2>/dev/null || true
 if [ "$EUID" -eq 0 ] && [ -n "$ORIGINAL_USER" ]; then
     chown -R "$ORIGINAL_USER":"$ORIGINAL_USER" "$ORIGINAL_HOME/.cache" 2>/dev/null || true
 fi
@@ -1380,18 +1381,18 @@ $pkg_name"
             /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng tesseract-data-spa 2>/dev/null || /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng 2>/dev/null || true
 
             # In the live ISO we install the native Pulsar Next apps (system-settings,
-            # finder, system-monitor, video-player, calculator) and gnome-control-center for dual settings.
+            # finder, system-monitor, video-player, calculator).
             # Remove conflicting legacy GNOME packages from the base chroot first
             # to prevent unresolvable conflict errors during pacman -U.
-            for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension; do
+            for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension gnome-control-center; do
                 pacman -Rdd --noconfirm "\$conflict_pkg" 2>/dev/null || true
             done
 
             # Pin custom local packages so pacman -Syu doesn't download/replace them with remote/upstream
             if ! grep -q '^IgnorePkg' /etc/pacman.conf; then
-                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-branding gnome-control-center finder system-settings system-monitor video-player calculator appinstall' /etc/pacman.conf
+                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui' /etc/pacman.conf
             else
-                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-branding gnome-control-center finder system-settings system-monitor video-player calculator appinstall/' /etc/pacman.conf
+                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui/' /etc/pacman.conf
             fi
 
             # Perform a full system upgrade of the base chroot first to prevent rolling-release dependency conflicts
@@ -1416,9 +1417,12 @@ $pkg_name"
             # Install remaining dependencies and packages (local packages like gnome-control-center and appinstall are already installed via -U above).
             pacman -S --needed --noconfirm --overwrite '*' \
                 $BOOTLOADER_PKGS \
-                seafari \
                 qt6-multimedia \
                 qt6-multimedia-gstreamer
+
+            # Install optional apps if published in repository
+            pacman -S --needed --noconfirm --overwrite '*' \
+                seafari appinstall droidtux pulsaros-circle-to-search 2>/dev/null || true
 
             if ! $BIG_ISO; then
                 # Ensure extra/heavy packages are stripped from the live ISO chroot
@@ -1485,8 +1489,8 @@ $pkg_name"
 
             # In the live ISO we install the native Pulsar Next apps (system-settings,
             # finder, system-monitor, video-player, calculator).
-            # Remove conflicting legacy GNOME packages before installing Next apps (keep gnome-control-center for dual settings)
-            for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension; do
+            # Remove conflicting legacy GNOME packages before installing Next apps (system-settings replaces gnome-control-center)
+            for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension gnome-control-center; do
                 /usr/bin/pacman -Rdd --noconfirm "\$conflict_pkg" 2>/dev/null || true
             done
 
@@ -1503,12 +1507,13 @@ $pkg_name"
                 $BOOTLOADER_PKGS \
                 finder \
                 system-settings \
-                gnome-control-center \
                 system-monitor \
                 video-player \
                 calculator \
+                pulsar-ui \
                 pulsaros-branding \
                 pulsaros-theme \
+                pulsaros-symbols \
                 pulsaros-gnome \
                 pulsaros-circle-to-search \
                 pulsaros-global-menu \
@@ -1878,6 +1883,7 @@ EOF
                 $BOOTLOADER_PKGS \
                 pulsaros-branding \
                 pulsaros-theme \
+                pulsaros-symbols \
                 pulsaros-gnome \
                 nautilus \
                 pulsaros-control-center \
@@ -2608,10 +2614,8 @@ unmount_tree "$ROOTFS_TARGET"
         fi
     fi
 
-    # 6. pulsaros-essential (install-macos app, desktop entry, icons, wallpapers & gnome-background-properties)
+    # 6. pulsaros-essential (icons, wallpapers & gnome-background-properties)
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-essential" ]; then
-        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/bin/install-macos" "$ROOTFS_TARGET/usr/bin/" 2>/dev/null || true
-        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/applications/install-macos.desktop" "$ROOTFS_TARGET/usr/share/applications/" 2>/dev/null || true
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/icons/." "$ROOTFS_TARGET/usr/share/icons/" 2>/dev/null || true
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/pixmaps/." "$ROOTFS_TARGET/usr/share/pixmaps/" 2>/dev/null || true
 
@@ -2629,6 +2633,17 @@ unmount_tree "$ROOTFS_TARGET"
         $SUDO find "$ROOTFS_TARGET/usr/share/backgrounds/macos" -type f -delete 2>/dev/null || true
 
         $SUDO rm -f "$ROOTFS_TARGET/usr/bin/install-macos" 2>/dev/null || true
+    fi
+
+    # 6b. pulsaros-symbols (Apple SF Symbols icon theme)
+    if [ -d "$PULSAR_ROOT/PKG/pulsaros-symbols" ]; then
+        if [ ! -d "$PULSAR_ROOT/PKG/pulsaros-symbols/usr/share/icons/PulsarSymbols" ]; then
+            bash "$PULSAR_ROOT/PKG/pulsaros-symbols/prepare-assets.sh" "$PULSAR_ROOT/PKG/pulsaros-symbols" 2>/dev/null || true
+        fi
+        if [ -d "$PULSAR_ROOT/PKG/pulsaros-symbols/usr/share/icons" ]; then
+            $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-symbols/usr/share/icons/." "$ROOTFS_TARGET/usr/share/icons/" 2>/dev/null || true
+            $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "gtk-update-icon-cache -f -t /usr/share/icons/PulsarSymbols 2>/dev/null || true" 2>/dev/null || true
+        fi
     fi
 
     # Remove unwanted / deprecated GNOME extensions and desktop launchers from rootfs
@@ -2731,13 +2746,13 @@ EOI
             gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
         fi
 
-        # Ensure finder.desktop and org.gnome.Settings.desktop are in favorite-apps for the dock (not system-settings.desktop)
+        # Ensure finder.desktop and system-settings.desktop are in favorite-apps for the dock (not org.gnome.Settings.desktop)
         if [ -f /etc/dconf/db/local.d/00-pulsaros-theme ]; then
             sed -i \"s/org.gnome.Nautilus.desktop/finder.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             sed -i \"s/org.gnome.Calculator.desktop/calculator.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
-            sed -i -e \"s/, 'system-settings.desktop'//g\" -e \"s/'system-settings.desktop', //g\" /etc/dconf/db/local.d/00-pulsaros-theme
-            if ! grep -q \"org.gnome.Settings.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
-                sed -i \"s/'es.inled.AppInstall.desktop']/'es.inled.AppInstall.desktop', 'org.gnome.Settings.desktop']/g\" /etc/dconf/db/local.d/00-pulsaros-theme
+            sed -i \"s/org.gnome.Settings.desktop/system-settings.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
+            if ! grep -q \"system-settings.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
+                sed -i \"s/'es.inled.AppInstall.desktop']/'es.inled.AppInstall.desktop', 'system-settings.desktop']/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             fi
             if ! grep -q \"finder.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
                 sed -i \"s/favorite-apps=\[/favorite-apps=\['finder.desktop', /g\" /etc/dconf/db/local.d/00-pulsaros-theme
@@ -2746,9 +2761,9 @@ EOI
         if [ -f /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override ]; then
             sed -i \"s/org.gnome.Nautilus.desktop/finder.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
             sed -i \"s/org.gnome.Calculator.desktop/calculator.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
-            sed -i -e \"s/, 'system-settings.desktop'//g\" -e \"s/'system-settings.desktop', //g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
-            if ! grep -q \"org.gnome.Settings.desktop\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override; then
-                sed -i \"s/'es.inled.AppInstall.desktop']/'es.inled.AppInstall.desktop', 'org.gnome.Settings.desktop']/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
+            sed -i \"s/org.gnome.Settings.desktop/system-settings.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
+            if ! grep -q \"system-settings.desktop\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override; then
+                sed -i \"s/'es.inled.AppInstall.desktop']/'es.inled.AppInstall.desktop', 'system-settings.desktop']/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
             fi
             glib-compile-schemas /usr/share/glib-2.0/schemas/ 2>/dev/null || true
         fi
