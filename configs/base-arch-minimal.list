@@ -138,6 +138,8 @@ linux-firmware-amdgpu
 linux-firmware-intel
 linux-firmware-nvidia
 linux-firmware-broadcom
+linux-firmware-atheros
+linux-firmware-ti
 # Realtek WiFi (rtw88/rtw89/rtlwifi) — chips muy comunes en portátiles HP.
 # Los drivers están en el kernel stock; solo falta el firmware.
 linux-firmware-realtek
@@ -194,4 +196,23 @@ python-pillow
 # ── VM / Guest Integration (GNOME Boxes / QEMU / KVM) ──────────────────────
 spice-vdagent
 qemu-guest-agent
+
+# ── Desktop Productivity & System Applications (Pre-baked Offline) ──────────
+gnome-text-editor
+gnome-disk-utility
+file-roller
+gparted
+baobab
+gnome-logs
+gnome-tweaks
+cups
+cifs-utils
+smbclient
+gvfs-smb
+gvfs-gphoto2
+imagemagick
+7zip
+inxi
+scrcpy
+fprintd
 

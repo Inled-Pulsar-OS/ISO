@@ -205,3 +205,18 @@ hfsprogs
 
 # ── Filesystem Support ───────────────────────────────────────────────────────
 btrfs-progs
+
+# ── Desktop Productivity & System Applications (Pre-baked Offline) ──────────
+gnome-text-editor
+gnome-disk-utility
+file-roller
+gparted
+baobab
+gnome-logs
+gnome-tweaks
+cups
+cifs-utils
+smbclient
+imagemagick
+scrcpy
+fprintd

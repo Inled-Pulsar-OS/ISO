@@ -819,9 +819,9 @@ ParallelDownloads = 5
 # Do not abort the whole bootstrap when a mirror briefly stalls
 # (avoids "Operation too slow. Less than 1 bytes/sec" build failures).
 DisableDownloadTimeout
-# Omarchy-style extreme pruning: do not extract server firmware and docs
+# Omarchy-style extreme pruning: do not extract enterprise server firmware and docs
 NoExtract = usr/share/help/* usr/share/doc/* usr/share/man/* usr/share/gtk-doc/*
-NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/qcom/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/* usr/lib/firmware/ti-connectivity/*
+NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/*
 
 [core]
 Server = $MIRROR
@@ -923,7 +923,6 @@ CLEANEof
                         --dpkgopt='path-exclude=/usr/lib/firmware/mellanox/*' \
                         --dpkgopt='path-exclude=/usr/lib/firmware/liquidio/*' \
                         --dpkgopt='path-exclude=/usr/lib/firmware/netronome/*' \
-                        --dpkgopt='path-exclude=/usr/lib/firmware/qcom/*' \
                         --dpkgopt='path-exclude=/usr/lib/firmware/cavium/*' \
                         --dpkgopt='path-exclude=/usr/lib/firmware/qed/*' \
                         --dpkgopt='path-exclude=/usr/lib/firmware/cxgb4/*' \
@@ -1098,9 +1097,9 @@ NoProgressBar
 # Downloads are serial (one at a time) to avoid GitHub release rate-limiting that
 # causes intermittent 404s when pacman fetches the [inled] repo (redirects to GitHub).
 ParallelDownloads = 1
-# Omarchy-style extreme pruning: do not extract server firmware and docs
+# Omarchy-style extreme pruning: do not extract enterprise server firmware and docs
 NoExtract = usr/share/help/* usr/share/doc/* usr/share/man/* usr/share/gtk-doc/*
-NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/qcom/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/* usr/lib/firmware/ti-connectivity/*
+NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/*
 
 [inled]
 SigLevel = Never
@@ -2890,9 +2889,9 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
         SQUASHFS_QUIET_FLAG="-no-progress"
     fi
 
-    # Extreme Pruning (Omarchy-style): purge unneeded firmware, caches, docs, duplicate pkgs
+    # Extreme Pruning (Omarchy-style): purge unneeded enterprise server firmware, caches, docs, duplicate pkgs
     echo "✂️ Running extreme rootfs pruning before squashfs compression..."
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,qcom,cavium,qed,cxgb4,ti-connectivity} 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4} 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff}/* 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/pacman/pkg/* "$ROOTFS_TARGET"/var/lib/pacman/sync/* 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/apt/archives/* "$ROOTFS_TARGET"/var/lib/apt/lists/* 2>/dev/null || true
