@@ -12,7 +12,7 @@ pacman
 # linux-headers: solo para DKMS post-install (broadcom, nvidia)
 systemd
 systemd-sysvcompat
-udev
+# udev (provided by systemd)
 iproute2
 procps-ng
 dhcpcd
@@ -56,7 +56,7 @@ wireless-regdb
 avahi
 bluez
 bluez-utils
-rfkill
+# rfkill (provided by util-linux)
 ca-certificates
 
 # ── X11 / Wayland ───────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ xf86-video-intel
 xf86-video-nouveau
 vulkan-intel
 vulkan-radeon
-libva-mesa-driver
+# libva-mesa-driver (provided by mesa)
 intel-media-driver
 
 # ── CPU Microcode ────────────────────────────────────────────────────────────
@@ -186,7 +186,7 @@ squashfs-tools
 btrfs-progs
 
 # ── Live Wallpaper & Multimedia Support ─────────────────────────────────────
-python-vlc
+vlc
 yt-dlp
 libwnck3
 python-pillow

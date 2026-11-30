@@ -1206,7 +1206,7 @@ $pkg_name"
         # cloudflare-warp-bin is bundled in the (minimal) ISO so the recovery/installer can
         # offer the user a VPN to reach the Inled repo in regions where Cloudflare is censored.
         # Both must be compiled from AUR since they are not present in official repos.
-        AUR_DEPS=("pamtester" "xremap-gnome-bin" "autokey-gtk" "winboat-bin" "cloudflare-warp-bin")
+        AUR_DEPS=("pamtester" "xremap-gnome-bin" "autokey-gtk" "winboat-bin" "cloudflare-warp-bin" "python-vlc")
         aur_helper=""
         if command -v yay >/dev/null 2>&1; then
             aur_helper="yay"
