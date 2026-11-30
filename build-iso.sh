@@ -58,7 +58,7 @@ WITH_NVIDIA=false
 DISTRO="debian"   # Distribution: debian or arch / Distribución: debian o arch
 MINIMAL=true      # Minimal ISO: trimmed package list for ~2-3GB target (default)
 BIG_ISO=false     # Big ISO: ship full application suite directly in live environment
-SQUASHFS_LEVEL="${SQUASHFS_LEVEL:-15}"  # Nivel zstd para squashfs (15=release, 12=test rápido)
+SQUASHFS_LEVEL="${SQUASHFS_LEVEL:-19}"  # Nivel zstd para squashfs (19=omarchy/pulsar ultra-compression, 12=test rápido)
 PULSAR_VERSION=""
 BUILD_VERBOSE="${BUILD_VERBOSE:-${VERBOSE:-0}}"
 export BUILD_VERBOSE
@@ -819,6 +819,9 @@ ParallelDownloads = 5
 # Do not abort the whole bootstrap when a mirror briefly stalls
 # (avoids "Operation too slow. Less than 1 bytes/sec" build failures).
 DisableDownloadTimeout
+# Omarchy-style extreme pruning: do not extract server firmware and docs
+NoExtract = usr/share/help/* usr/share/doc/* usr/share/man/* usr/share/gtk-doc/*
+NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/qcom/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/* usr/lib/firmware/ti-connectivity/*
 
 [core]
 Server = $MIRROR
@@ -913,6 +916,17 @@ CLEANEof
                         --architecture="$ARCH" \
                         --components="main,contrib,non-free,non-free-firmware" \
                         --variant=apt \
+                        --dpkgopt='path-exclude=/usr/share/doc/*' \
+                        --dpkgopt='path-exclude=/usr/share/man/*' \
+                        --dpkgopt='path-exclude=/usr/share/groff/*' \
+                        --dpkgopt='path-exclude=/usr/share/info/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/mellanox/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/liquidio/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/netronome/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/qcom/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/cavium/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/qed/*' \
+                        --dpkgopt='path-exclude=/usr/lib/firmware/cxgb4/*' \
                         $KEYRING_PARAM \
                         --include="$PACKAGE_LIST" \
                         "$DEBIAN_VERSION" \
@@ -1084,6 +1098,9 @@ NoProgressBar
 # Downloads are serial (one at a time) to avoid GitHub release rate-limiting that
 # causes intermittent 404s when pacman fetches the [inled] repo (redirects to GitHub).
 ParallelDownloads = 1
+# Omarchy-style extreme pruning: do not extract server firmware and docs
+NoExtract = usr/share/help/* usr/share/doc/* usr/share/man/* usr/share/gtk-doc/*
+NoExtract = usr/lib/firmware/mellanox/* usr/lib/firmware/liquidio/* usr/lib/firmware/netronome/* usr/lib/firmware/qcom/* usr/lib/firmware/cavium/* usr/lib/firmware/qed/* usr/lib/firmware/cxgb4/* usr/lib/firmware/ti-connectivity/*
 
 [inled]
 SigLevel = Never
@@ -1324,14 +1341,6 @@ $pkg_name"
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-update-*.pkg.tar.zst
         if ! $BIG_ISO; then
             $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsar-windows-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-meta-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-vpn-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-hblock-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-firewall-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-timemachine-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gaze-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/sayri-*.pkg.tar.zst
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/driverman-*.pkg.tar.zst
         fi
 
         if [ "$BOOTLOADER" = "grub" ]; then
@@ -1425,10 +1434,8 @@ $pkg_name"
                 seafari appinstall droidtux pulsaros-circle-to-search 2>/dev/null || true
 
             if ! $BIG_ISO; then
-                # Ensure extra/heavy packages are stripped from the live ISO chroot
-                pacman -Rdd --noconfirm pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri scrcpy gnome-tweaks file-roller \
-                    gnome-text-editor gnome-disk-utility gnome-system-monitor droidtux pulsaros-update 2>/dev/null || true
+                # Strip heavy third-party VM runners in minimal mode while keeping full native Pulsar OS suite
+                pacman -Rdd --noconfirm pulsar-store winboat-bin droidtux pulsaros-update 2>/dev/null || true
             else
                 echo '🌟 [Pulsar OS Live Big] Manteniendo suite completa de aplicaciones en el entorno Live...'
                 pacman -Rdd --noconfirm pulsar-store winboat-bin droidtux pulsaros-update 2>/dev/null || true
@@ -1759,14 +1766,6 @@ EOF
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-update_*.deb
         if ! $BIG_ISO; then
             $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsar-windows*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-meta_*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-vpn_*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-hblock_*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-firewall_*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-timemachine_*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gaze*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/sayri*.deb
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/driverman*.deb
         fi
         if [ "$BOOTLOADER" = "grub" ]; then
             $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-refind_*.deb
@@ -1824,11 +1823,8 @@ EOF
                     apt-get install -y --allow-downgrades appinstall seafari || true
                 }
             if ! $BIG_ISO; then
-                # Purge extra apps not intended for the live ISO environment
-                dpkg --purge --force-all pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri driverman winboat pulsar-windows pulsar-store pulsaros-update \
-                    scrcpy gnome-tweaks file-roller gnome-text-editor gnome-disk-utility gparted \
-                    gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick droidtux 2>/dev/null || true
+                # Strip heavy third-party VM runners in minimal mode while keeping full native Pulsar OS suite
+                dpkg --purge --force-all pulsar-store winboat droidtux pulsaros-update 2>/dev/null || true
             else
                 echo '🌟 [Pulsar OS Live Big] Manteniendo la suite completa de aplicaciones Debian en el Live...'
                 if ls /tmp/packages/pulsar-windows*.deb 1>/dev/null 2>&1; then
@@ -2893,6 +2889,14 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     if [ "$BUILD_VERBOSE" != "1" ] && [ "$VERBOSE" != "1" ]; then
         SQUASHFS_QUIET_FLAG="-no-progress"
     fi
+
+    # Extreme Pruning (Omarchy-style): purge unneeded firmware, caches, docs, duplicate pkgs
+    echo "✂️ Running extreme rootfs pruning before squashfs compression..."
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,qcom,cavium,qed,cxgb4,ti-connectivity} 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff}/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/pacman/pkg/* "$ROOTFS_TARGET"/var/lib/pacman/sync/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/apt/archives/* "$ROOTFS_TARGET"/var/lib/apt/lists/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/opt/pulsar-pkgs "$ROOTFS_TARGET"/tmp/* "$ROOTFS_TARGET"/var/tmp/* 2>/dev/null || true
 
     # Clean any temporary or bulky recovery/flatpak assets from target rootfs before squashing
     $SUDO rm -rf "$ROOTFS_TARGET/recovery" "$ROOTFS_TARGET/live/filesystem.squashfs" \
