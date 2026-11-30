@@ -185,6 +185,12 @@ squashfs-tools
 # ── Btrfs Filesystem Support ─────────────────────────────────────────────────
 btrfs-progs
 
+# ── Live Wallpaper & Multimedia Support ─────────────────────────────────────
+python-vlc
+yt-dlp
+libwnck3
+python-pillow
+
 # ── VM / Guest Integration (GNOME Boxes / QEMU / KVM) ──────────────────────
 spice-vdagent
 qemu-guest-agent
