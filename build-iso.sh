@@ -1398,9 +1398,9 @@ $pkg_name"
 
             # Pin custom local packages so pacman -Syu doesn't download/replace them with remote/upstream
             if ! grep -q '^IgnorePkg' /etc/pacman.conf; then
-                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui' /etc/pacman.conf
+                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly' /etc/pacman.conf
             else
-                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui/' /etc/pacman.conf
+                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly/' /etc/pacman.conf
             fi
 
             # Perform a full system upgrade of the base chroot first to prevent rolling-release dependency conflicts
@@ -1517,6 +1517,7 @@ $pkg_name"
                 video-player \
                 calculator \
                 pulsar-ui \
+                pulsaros-gtk-jelly \
                 pulsaros-branding \
                 pulsaros-theme \
                 pulsaros-symbols \
