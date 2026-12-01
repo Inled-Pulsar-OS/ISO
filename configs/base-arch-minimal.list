@@ -140,6 +140,9 @@ linux-firmware-nvidia
 linux-firmware-broadcom
 linux-firmware-atheros
 linux-firmware-ti
+linux-firmware-marvell
+linux-firmware-qcom
+linux-firmware-other
 # Realtek WiFi (rtw88/rtw89/rtlwifi) — chips muy comunes en portátiles HP.
 # Los drivers están en el kernel stock; solo falta el firmware.
 linux-firmware-realtek
