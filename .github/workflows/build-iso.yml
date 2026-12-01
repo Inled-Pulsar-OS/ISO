@@ -234,35 +234,20 @@ jobs:
           echo "Files ready in dist/:"
           ls -la
 
-      # 5. Generate Manifest JSON and Static Pages for Internet Recovery
-      - name: Generate Releases Manifest and Static Pages
+      # 5. Generate the release manifests (the website lives in its own repo)
+      - name: Generate Release Manifests
         run: |
-          mkdir -p public
           python3 generate-manifest.py \
             --version "${{ github.event.inputs.version }}" \
             --project "${{ env.SF_PROJECT || 'pulsaros-inled' }}" \
             --dist-dir dist \
-            --output-json public/releases.json \
-            --html-dir public \
+            --output-json configs/releases.json \
             --set-latest
-          cp -f public/releases.json configs/releases.json || true
-          echo "Generated manifest and public directory:"
-          ls -la public/
-          cat public/releases.json
+          echo "Generated manifests:"
+          ls -la configs/isos.json configs/releases.json
+          cat configs/releases.json
 
-      # 6. Deploy Manifest & Recovery Site to Cloudflare Pages
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public --project-name=pulsaros-releases --branch=main --commit-dirty=true
-
-      # 6b. Update manifests with real hashes from built artifacts and commit
+      # 6. Update manifests with real hashes from built artifacts and commit
       - name: Update manifests with built-artifact hashes
         run: |
           VERSION="${{ github.event.inputs.version }}"
@@ -281,12 +266,10 @@ jobs:
             --branch "$MANIFEST_BRANCH" \
             --set-latest \
             --dist-dir dist \
-            --output-json public/releases.json \
-            --html-dir public
-          cp -f configs/SHA256SUMS public/SHA256SUMS
+            --output-json configs/releases.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add configs/ ISO/configs/ public/
+          git add configs/ ISO/configs/
           git diff --cached --quiet && echo "No manifest changes to commit" && exit 0
           git commit -m "release($EDITION): update manifests for $VERSION"
           git push origin main
@@ -343,8 +326,8 @@ jobs:
           body_path: body.md
           files: |
             dist/SHA256SUMS
-            public/releases.json
-            public/isos.json
+            configs/releases.json
+            configs/isos.json
           draft: false
           prerelease: false
         env:
