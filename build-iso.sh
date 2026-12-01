@@ -1205,7 +1205,7 @@ $pkg_name"
         # cloudflare-warp-bin is bundled in the (minimal) ISO so the recovery/installer can
         # offer the user a VPN to reach the Inled repo in regions where Cloudflare is censored.
         # Both must be compiled from AUR since they are not present in official repos.
-        AUR_DEPS=("pamtester" "xremap-gnome-bin" "autokey-gtk" "winboat-bin" "cloudflare-warp-bin" "python-vlc")
+        AUR_DEPS=("pamtester" "xremap-gnome-bin" "autokey-gtk" "winboat-bin" "python-vlc")
         aur_helper=""
         if command -v yay >/dev/null 2>&1; then
             aur_helper="yay"
@@ -1570,26 +1570,7 @@ $pkg_name"
         echo "✅ Arch packages installed from the Inled repository."
     fi
 
-    # Bundle Cloudflare WARP (cloudflare-warp-bin from the AUR) so the
-    # recovery/installer can enable the VPN ("warp-cli connect") even when the
-    # Inled repo is censored/blocked. It is built unconditionally — without
-    # yay/paru — and installed locally with pacman -U into the target.
-    WARP_PKG_DIR="$BUILD_DIR/warp-pkg"
-    build_cloudflare_warp "$WARP_PKG_DIR"
-    if ls "$WARP_PKG_DIR"/cloudflare-warp-bin-*.pkg.tar.zst >/dev/null 2>&1; then
-        $SUDO mkdir -p "$ROOTFS_TARGET/tmp/warp"
-        $SUDO cp "$WARP_PKG_DIR"/cloudflare-warp-bin-*.pkg.tar.zst "$ROOTFS_TARGET/tmp/warp/"
-        $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
-            set -e
-            export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-            /usr/bin/pacman -U --noconfirm --overwrite '*' /tmp/warp/cloudflare-warp-bin-*.pkg.tar.zst
-            /usr/bin/systemctl disable warp-svc 2>/dev/null || true
-        "
-        $SUDO rm -rf "$ROOTFS_TARGET/tmp/warp"
-        echo "✅ Cloudflare WARP bundlado e instalado (inactivo por defecto, activable bajo demanda)."
-    else
-        echo "⚠️ cloudflare-warp-bin no compilado — la ISO seguirá sin WARP."
-    fi
+    # Cloudflare WARP removed from ISO per user request (also saves ~200 MB)
 
     # The archlinux:latest Docker image ships a /etc/pacman.conf with
     # 'NoExtract = usr/share/i18n/*' (only en_* locales, C/POSIX and two
@@ -2010,27 +1991,7 @@ fi
 # installer can offer the user a VPN to reach the Inled repo in regions where
 # Cloudflare is censored. (On Arch we bundle cloudflare-warp-bin from the AUR.)
 # ==============================================================================
-if [ "$DISTRO" = "debian" ]; then
-    echo "🌐 Installing Cloudflare WARP (official Debian repo) in the target..."
-    # Add Cloudflare's signed-by APT source from the host to avoid nested quoting.
-    $SUDO mkdir -p "$ROOTFS_TARGET/usr/share/keyrings"
-    $SUDO bash -c "curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | gpg --yes --dearmor --output '$ROOTFS_TARGET/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg'" 2>/dev/null || true
-    $SUDO mkdir -p "$ROOTFS_TARGET/etc/apt/sources.list.d"
-    if [ -f "$ROOTFS_TARGET/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg" ]; then
-        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ trixie main" | $SUDO tee "$ROOTFS_TARGET/etc/apt/sources.list.d/cloudflare-warp.list" > /dev/null
-    else
-        echo "⚠️  Cloudflare WARP keyring not downloaded, skipping repo setup."
-    fi
-    $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
-        export DEBIAN_FRONTEND=noninteractive
-        apt-get update 2>/dev/null
-        apt-get --fix-broken install -y --allow-downgrades 2>/dev/null || true
-        apt-get install -y --allow-downgrades cloudflare-warp 2>/dev/null && \
-        systemctl enable warp-svc 2>/dev/null || \
-        echo '⚠️  Cloudflare WARP not available, skipping (ISO will still work without VPN)'
-        apt-get clean 2>/dev/null || true
-    "
-fi
+# Cloudflare WARP removed from Debian ISO per user request
 
 # ==============================================================================
 # PHASE 5.5: Configure System Apps (Flatpak and External Winboat)
@@ -2882,6 +2843,12 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     SQUASHFS_QUIET_FLAG=""
     if [ "$BUILD_VERBOSE" != "1" ] && [ "$VERBOSE" != "1" ]; then
         SQUASHFS_QUIET_FLAG="-no-progress"
+    fi
+
+    # Hide VLC launcher (libvlc is kept for Hidamari live wallpaper)
+    if [ -f "$ROOTFS_TARGET/usr/share/applications/vlc.desktop" ]; then
+        $SUDO sed -i '/^NoDisplay=/d' "$ROOTFS_TARGET/usr/share/applications/vlc.desktop" 2>/dev/null || true
+        echo "NoDisplay=true" | $SUDO tee -a "$ROOTFS_TARGET/usr/share/applications/vlc.desktop" >/dev/null
     fi
 
     # Extreme Pruning (Omarchy-style): purge unneeded enterprise server firmware, caches, docs, headers, unused locales/icons

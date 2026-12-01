@@ -203,7 +203,6 @@ qemu-guest-agent
 # ── Desktop Productivity & System Applications (Pre-baked Offline) ──────────
 gnome-text-editor
 gnome-disk-utility
-file-roller
 gparted
 baobab
 gnome-logs
@@ -216,6 +215,5 @@ gvfs-gphoto2
 imagemagick
 7zip
 inxi
-scrcpy
 fprintd
 
