@@ -2883,10 +2883,18 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
         SQUASHFS_QUIET_FLAG="-no-progress"
     fi
 
-    # Extreme Pruning (Omarchy-style): purge unneeded enterprise server firmware, caches, docs, duplicate pkgs
-    echo "✂️ Running extreme rootfs pruning before squashfs compression..."
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4} 2>/dev/null || true
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff}/* 2>/dev/null || true
+    # Extreme Pruning (Omarchy-style): purge unneeded enterprise server firmware, caches, docs, headers, unused locales/icons
+    echo "✂️ Running extreme Omarchy-style rootfs pruning before compression..."
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250,ess,korg,yamaha,sb16,dsp56k,keyspan,keyspan_pda,emi26,emi62,ti_3410.fw*,ti_5052.fw*,whiteheat*,cpia2,av7110,ttusb-budget} 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff,help,gir-1.0,ibus}/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/icons/{breeze,breeze-dark,Breeze_Light,breeze_cursors,HighContrast} 2>/dev/null || true
+    $SUDO find "$ROOTFS_TARGET/usr/share/locale" -mindepth 1 -maxdepth 1 \
+        ! -name 'en*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' ! -name 'it*' ! -name 'pt*' \
+        ! -name 'ca*' ! -name 'gl*' ! -name 'eu*' ! -name 'locale.alias' \
+        -exec rm -rf {} + 2>/dev/null || true
+    $SUDO find "$ROOTFS_TARGET/usr/share/i18n/charmaps" -mindepth 1 ! -name 'UTF-8.gz' -delete 2>/dev/null || true
+    $SUDO find "$ROOTFS_TARGET/usr/lib" -maxdepth 2 -name '*.a' -delete 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/pacman/pkg/* "$ROOTFS_TARGET"/var/lib/pacman/sync/* 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/var/cache/apt/archives/* "$ROOTFS_TARGET"/var/lib/apt/lists/* 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/opt/pulsar-pkgs "$ROOTFS_TARGET"/tmp/* "$ROOTFS_TARGET"/var/tmp/* 2>/dev/null || true
@@ -3529,9 +3537,8 @@ else
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT"
     EFI_IMG="$ISO_STAGING/boot/efi.img"
 
-    # Create a 450MB empty file and format it as FAT16 (eliminates FAT32 cluster warnings and has space for both regular and recovery kernels/initrds)
-    # Crear un archivo vacío de 450MB y formatearlo en FAT16
-    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=450 2>/dev/null
+    # Create a 340MB empty file and format it as FAT16 (eliminates FAT32 cluster warnings and has space for both regular and recovery kernels/initrds)
+    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=340 2>/dev/null
     $SUDO mkfs.vfat -F 16 "$EFI_IMG" >/dev/null
 
     REFIND_CONF_TMP="$BUILD_DIR/refind-${VARIANT_NAME}-${BOOTLOADER}-$$.conf"

@@ -25,7 +25,7 @@ ARCH="amd64"
 MIRROR="http://deb.debian.org/debian"
 BRANCH="${BRANCH:-stable}"
 USE_LOCAL_PKGS="${USE_LOCAL_PKGS:-false}"
-SQUASHFS_LEVEL="${SQUASHFS_LEVEL:-15}"   # Nivel zstd para el squashfs de recovery (15=release, 12=test rápido)
+SQUASHFS_LEVEL="${SQUASHFS_LEVEL:-19}"   # Nivel zstd para el squashfs de recovery (19=release, 12=test rápido)
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -1192,6 +1192,16 @@ $SUDO cp -f "$REC_INITRD" "$OUTPUT_DIR/initramfs-recovery.img"
 # Clean temporary files, logs, and potential nologin locks
 $SUDO rm -f "$ROOTFS_REC/etc/nologin" "$ROOTFS_REC/run/nologin" "$ROOTFS_REC/var/run/nologin" 2>/dev/null || true
 $SUDO rm -rf "$ROOTFS_REC"/tmp/* "$ROOTFS_REC"/var/tmp/* 2>/dev/null || true
+
+# Extreme Omarchy-style pruning for minimal Recovery image
+echo "✂️ Pruning unneeded docs, headers, locales, and enterprise firmware from Recovery rootfs..."
+$SUDO rm -rf "$ROOTFS_REC"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250} 2>/dev/null || true
+$SUDO rm -rf "$ROOTFS_REC"/usr/share/{doc,man,gtk-doc,info,groff,help,gir-1.0,ibus}/* 2>/dev/null || true
+$SUDO rm -rf "$ROOTFS_REC"/usr/include/* 2>/dev/null || true
+$SUDO find "$ROOTFS_REC/usr/share/locale" -mindepth 1 -maxdepth 1 \
+    ! -name 'en*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' ! -name 'it*' ! -name 'pt*' \
+    ! -name 'locale.alias' -exec rm -rf {} + 2>/dev/null || true
+$SUDO rm -rf "$ROOTFS_REC"/var/cache/apt/archives/* "$ROOTFS_REC"/var/lib/apt/lists/* 2>/dev/null || true
 
 # Generate Recovery SquashFS
 echo "📦 Generating Debian Recovery SquashFS..."
