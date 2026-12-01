@@ -2473,13 +2473,7 @@ echo "---💿 Creating Pulsar OS Live ISO Image /Creating Pulsar OS Live ISO ---
 $SUDO rm -rf "$ISO_STAGING"
 mkdir -p "$ISO_STAGING/live"
 mkdir -p "$ISO_STAGING/boot/grub"
-mkdir -p "$ISO_STAGING/packages"
-
-if [ -d "$ROOTFS_TARGET/opt/pulsar-pkgs" ]; then
-    echo "📦 Staging offline packages to live media (/packages)..."
-    $SUDO cp -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/* "$ISO_STAGING/packages/" 2>/dev/null || true
-    $SUDO rm -f "$ISO_STAGING/packages"/pulsar-store* 2>/dev/null || true
-fi
+mkdir -p "$ISO_STAGING/images"
 
 
 if [ "$DISTRO" = "arch" ]; then
@@ -2934,6 +2928,49 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     # Hardlinks for ISO_STAGING (won't be rsync'd)
     $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/images/pulsaros-base.squashfs"
     $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/arch/x86_64/airootfs.sfs"
+
+    # ── Omarchy-style Pre-baked Btrfs Subvolume Stream (btrfs send | zstd) ────
+    # Enables 3-5 second sequential block-level installation via `zstd -dc | btrfs receive`
+    # instead of slow file-by-file extraction, while remaining compatible with LUKS & Dual Boot.
+    BTRFS_STREAM_OUT="$ISO_STAGING/images/rootfs.btrfs.zst"
+    if command -v btrfs >/dev/null 2>&1 && command -v mkfs.btrfs >/dev/null 2>&1 && command -v zstd >/dev/null 2>&1; then
+        echo "⚡ Building Omarchy-style Btrfs block stream ($BTRFS_STREAM_OUT)..."
+        BTRFS_STAGE_IMG="$BUILD_DIR/btrfs-stage-${BRANCH}-${DISTRO}-${BOOTLOADER}.img"
+        BTRFS_STAGE_MNT="$BUILD_DIR/btrfs-stage-mnt-${BRANCH}-${DISTRO}-${BOOTLOADER}"
+        $SUDO umount -l "$BTRFS_STAGE_MNT" 2>/dev/null || true
+        $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT"
+        $SUDO mkdir -p "$BTRFS_STAGE_MNT"
+        ROOTFS_MB=$($SUDO du -sm "$ROOTFS_TARGET" | awk '{print $1}')
+        IMG_MB=$((ROOTFS_MB + 2048))
+        $SUDO truncate -s "${IMG_MB}M" "$BTRFS_STAGE_IMG"
+        if $SUDO mkfs.btrfs -f -L PULSAR_OS "$BTRFS_STAGE_IMG" >/dev/null 2>&1 && \
+           $SUDO mount -o loop,compress=zstd:1 "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT"; then
+            $SUDO btrfs subvolume create "$BTRFS_STAGE_MNT/@" >/dev/null
+            $SUDO rsync -aAX \
+                --exclude='proc/*' \
+                --exclude='sys/*' \
+                --exclude='dev/*' \
+                --exclude='run/*' \
+                --exclude='tmp/*' \
+                --exclude='var/tmp/*' \
+                --exclude='var/log/*' \
+                --exclude='recovery/*' \
+                --exclude='live/*' \
+                --exclude='var/lib/flatpak/*' \
+                --exclude='opt/.ultimate-macOS-KVM/*' \
+                --exclude='root/.bash_history' \
+                "$ROOTFS_TARGET/" "$BTRFS_STAGE_MNT/@/"
+            $SUDO btrfs subvolume snapshot -r "$BTRFS_STAGE_MNT/@" "$BTRFS_STAGE_MNT/@_ro" >/dev/null
+            $SUDO btrfs send "$BTRFS_STAGE_MNT/@_ro" | zstd -T0 -19 -q -o "$BTRFS_STREAM_OUT"
+            $SUDO umount "$BTRFS_STAGE_MNT"
+            $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT"
+            echo "✅ Btrfs block stream created: $($SUDO du -h "$BTRFS_STREAM_OUT" | cut -f1)"
+        else
+            echo "⚠️ Warning: Could not mount Btrfs loopback image; skipping btrfs stream (unsquashfs fallback remains)."
+            $SUDO umount -l "$BTRFS_STAGE_MNT" 2>/dev/null || true
+            $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT" "$BTRFS_STREAM_OUT"
+        fi
+    fi
 
 # 2. Copy Kernel and Initrd to ISO staging / Copiar Kernel e Initrd al directorio de la ISO
 if [ "$DISTRO" = "arch" ]; then
