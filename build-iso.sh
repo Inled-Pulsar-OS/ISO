@@ -2129,6 +2129,8 @@ if [ "$DISTRO" = "arch" ]; then
     # Create mkinitcpio hook configuration for live booting
     $SUDO mkdir -p "$ROOTFS_TARGET/etc/mkinitcpio.conf.d"
     echo 'HOOKS=(base udev modconf keyboard kms plymouth archiso archiso_loop_mnt block filesystems)' | $SUDO tee "$ROOTFS_TARGET/etc/mkinitcpio.conf.d/archiso.conf" > /dev/null
+    echo 'COMPRESSION="zstd"' | $SUDO tee -a "$ROOTFS_TARGET/etc/mkinitcpio.conf.d/archiso.conf" > /dev/null
+    echo 'COMPRESSION_OPTIONS=(-19)' | $SUDO tee -a "$ROOTFS_TARGET/etc/mkinitcpio.conf.d/archiso.conf" > /dev/null
     echo 'MODULES=(i915 amdgpu radeon nouveau virtio_gpu bochs vboxvideo vmwgfx 9p 9pnet 9pnet_virtio virtio_pci virtio_blk)' | $SUDO tee "$ROOTFS_TARGET/etc/mkinitcpio.conf.d/kms.conf" > /dev/null
     
     # Ensure /usr/share/pixmaps/archlinux-logo.png exists so mkinitcpio's plymouth hook does not error out
@@ -2855,7 +2857,7 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     echo "✂️ Running extreme Omarchy-style rootfs pruning before compression..."
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250,ess,korg,yamaha,sb16,dsp56k,keyspan,keyspan_pda,emi26,emi62,ti_3410.fw*,ti_5052.fw*,whiteheat*,cpia2,av7110,ttusb-budget} 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff,help,gir-1.0,ibus}/* 2>/dev/null || true
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* "$ROOTFS_TARGET"/usr/src/* "$ROOTFS_TARGET"/usr/lib/modules/*/build 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/icons/{breeze,breeze-dark,Breeze_Light,breeze_cursors,HighContrast} 2>/dev/null || true
     $SUDO find "$ROOTFS_TARGET/usr/share/locale" -mindepth 1 -maxdepth 1 \
         ! -name 'en*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' ! -name 'it*' ! -name 'pt*' \
@@ -2937,7 +2939,7 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
                 --exclude='root/.bash_history' \
                 "$ROOTFS_TARGET/" "$BTRFS_STAGE_MNT/@/"
             $SUDO btrfs subvolume snapshot -r "$BTRFS_STAGE_MNT/@" "$BTRFS_STAGE_MNT/@_ro" >/dev/null
-            $SUDO btrfs send "$BTRFS_STAGE_MNT/@_ro" | zstd -T0 -19 -q -o "$BTRFS_STREAM_OUT"
+            $SUDO btrfs send "$BTRFS_STAGE_MNT/@_ro" | zstd -T0 --ultra -22 -q -o "$BTRFS_STREAM_OUT"
             $SUDO umount "$BTRFS_STAGE_MNT"
             $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT"
             echo "✅ Btrfs block stream created: $($SUDO du -h "$BTRFS_STREAM_OUT" | cut -f1)"
@@ -3505,8 +3507,8 @@ else
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT"
     EFI_IMG="$ISO_STAGING/boot/efi.img"
 
-    # Create a 340MB empty file and format it as FAT16 (eliminates FAT32 cluster warnings and has space for both regular and recovery kernels/initrds)
-    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=340 2>/dev/null
+    # Create a 32MB empty file and format it as FAT16 (rEFInd + iso9660_x64.efi boots /live/* and /recovery/* directly from ISO9660, avoiding ~600MB kernel/initrd duplication)
+    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=32 2>/dev/null
     $SUDO mkfs.vfat -F 16 "$EFI_IMG" >/dev/null
 
     REFIND_CONF_TMP="$BUILD_DIR/refind-${VARIANT_NAME}-${BOOTLOADER}-$$.conf"
@@ -3529,36 +3531,36 @@ include themes/rEFInd-Regular-Dark/theme.conf
 
 menuentry "Pulsar OS Live (RAM)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$RAM_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_normal.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$KERNEL_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$DEBUG_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_old.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$LEGACY_PARAMS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
-    loader /EFI/BOOT/vmlinuz-recovery
-    initrd /EFI/BOOT/initramfs-recovery.img
+    loader /recovery/vmlinuz-recovery
+    initrd /recovery/initramfs-recovery.img
     options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
 }
 EOF
@@ -3575,32 +3577,32 @@ default_selection "+,pulsaros,Pulsar OS Live (RAM)"
 hideui singleuser,hints
 
 menuentry "Pulsar OS Live (RAM)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$RAM_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$KERNEL_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$DEBUG_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
+    loader /live/vmlinuz
+    initrd /live/initrd
     options "$LEGACY_PARAMS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
-    loader /EFI/BOOT/vmlinuz-recovery
-    initrd /EFI/BOOT/initramfs-recovery.img
+    loader /recovery/vmlinuz-recovery
+    initrd /recovery/initramfs-recovery.img
     options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
 }
 EOF
@@ -3662,16 +3664,6 @@ EOF
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT/drivers_x64"
     $SUDO cp "$REFIND_SHARE_DIR/drivers_x64/"*.efi "$ISO_STAGING/EFI/BOOT/drivers_x64/" 2>/dev/null || true
     $SUDO cp "$REFIND_MINIMAL_CONF_TMP" "$ISO_STAGING/EFI/BOOT/refind.conf"
-    
-    # Copy kernels and initrds directly to the UEFI boot folder on the ISO
-    $SUDO cp "$ISO_STAGING/live/vmlinuz" "$ISO_STAGING/EFI/BOOT/vmlinuz"
-    $SUDO cp "$ISO_STAGING/live/initrd" "$ISO_STAGING/EFI/BOOT/initrd"
-    if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
-        $SUDO cp "$ISO_STAGING/recovery/vmlinuz-recovery" "$ISO_STAGING/EFI/BOOT/vmlinuz-recovery"
-    fi
-    if [ -f "$ISO_STAGING/recovery/initramfs-recovery.img" ]; then
-        $SUDO cp "$ISO_STAGING/recovery/initramfs-recovery.img" "$ISO_STAGING/EFI/BOOT/initramfs-recovery.img"
-    fi
 
     # 2. Populate the efi.img for El Torito boot using mtools (resolves cluster size warnings)
     echo "📥 Copiando archivos a efi.img usando mtools..."
@@ -3687,16 +3679,6 @@ EOF
     $SUDO mcopy -s -i "$EFI_IMG" "$REFIND_SHARE_DIR/icons"/* ::/EFI/BOOT/icons/
     $SUDO mmd -i "$EFI_IMG" ::/EFI/BOOT/themes/rEFInd-Regular-Dark
     $SUDO mcopy -s -i "$EFI_IMG" "$REFIND_THEME_DIR_TMP"/* ::/EFI/BOOT/themes/rEFInd-Regular-Dark/
-    
-    # Copy kernels and initrds directly to the efi.img FAT volume using mtools
-    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/vmlinuz" ::/EFI/BOOT/vmlinuz
-    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/initrd" ::/EFI/BOOT/initrd
-    if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
-        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/recovery/vmlinuz-recovery" ::/EFI/BOOT/vmlinuz-recovery
-    fi
-    if [ -f "$ISO_STAGING/recovery/initramfs-recovery.img" ]; then
-        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/recovery/initramfs-recovery.img" ::/EFI/BOOT/initramfs-recovery.img
-    fi
 
     # Cleanup temp build files
     $SUDO rm -f "$REFIND_CONF_TMP"
