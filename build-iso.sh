@@ -447,7 +447,7 @@ elif [ -f "configs/env.sh" ]; then
     source configs/env.sh
 else
     ARCH="amd64"
-    if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
         MIRROR="https://geo.mirror.pkgbuild.com/\$repo/os/\$arch"
     else
         MIRROR="http://deb.debian.org/debian"
@@ -558,7 +558,7 @@ fi
 # Adjust paths / Fallback to root repo configuration if local config is missing
 # Corregir rutas / Usar configuración del repo raíz como fallback si no existe el de la ISO
 if [ ! -f "$PACKAGE_LIST_FILE" ]; then
-    if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
         if $MINIMAL; then
             PACKAGE_LIST_FILE="$ISO_DIR/../configs/base-arch-minimal.list"
         else
@@ -764,7 +764,7 @@ fi
 base_list_changed=false
 if [ -d "$ROOTFS_BASE" ] && [ -f "$PACKAGE_LIST_FILE" ]; then
     # Generate the current list of packages to install (line-separated, no comments or empty lines)
-    if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
         current_list=$(grep -v '^#' "$PACKAGE_LIST_FILE" | grep -v '^$')
     elif $WITH_NVIDIA; then
         current_list=$(grep -v '^#' "$PACKAGE_LIST_FILE" | grep -v '^$')
@@ -797,7 +797,7 @@ if [ ! -d "$ROOTFS_BASE/etc" ]; then
             safe_remove_dir "$ROOTFS_BASE"
             mkdir -p "$ROOTFS_BASE"
             
-            if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
                 echo "--- 📥 Creating Arch Linux base ---"
                 PACKAGE_LIST=$(grep -v '^#' "$PACKAGE_LIST_FILE" | grep -v '^$' | tr '\n' ' ')
                 
@@ -2836,7 +2836,7 @@ fi
 echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
 # Exclude dynamic/temp directories and virtual filesystems to save space and prevent errors
 # Excluimos directorios dinámicos, temporales y sistemas de archivos virtuales para ahorrar espacio y evitar errores
-    if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
         SQUASHFS_OUT="$ISO_STAGING/live/x86_64/airootfs.sfs"
         $SUDO mkdir -p "$ISO_STAGING/live/x86_64"
     else
@@ -2853,11 +2853,11 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
         echo "NoDisplay=true" | $SUDO tee -a "$ROOTFS_TARGET/usr/share/applications/vlc.desktop" >/dev/null
     fi
 
-    # Extreme Pruning (Omarchy-style): purge unneeded enterprise server firmware, caches, docs, headers, unused locales/icons
+    # Extreme Pruning (Omarchy-style): purge unneeded enterprise/ARM firmware, gcc, caches, docs, headers, unused locales/icons
     echo "✂️ Running extreme Omarchy-style rootfs pruning before compression..."
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250,ess,korg,yamaha,sb16,dsp56k,keyspan,keyspan_pda,emi26,emi62,ti_3410.fw*,ti_5052.fw*,whiteheat*,cpia2,av7110,ttusb-budget} 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{qcom,dpaa2,mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250,ess,korg,yamaha,sb16,dsp56k,keyspan,keyspan_pda,emi26,emi62,ti_3410.fw*,ti_5052.fw*,whiteheat*,cpia2,av7110,ttusb-budget} 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff,help,gir-1.0,ibus}/* 2>/dev/null || true
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* "$ROOTFS_TARGET"/usr/src/* "$ROOTFS_TARGET"/usr/lib/modules/*/build 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* "$ROOTFS_TARGET"/usr/src/* "$ROOTFS_TARGET"/usr/lib/modules/*/build "$ROOTFS_TARGET"/usr/lib/gcc* "$ROOTFS_TARGET"/usr/lib/guile* 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/icons/{breeze,breeze-dark,Breeze_Light,breeze_cursors,HighContrast} 2>/dev/null || true
     $SUDO find "$ROOTFS_TARGET/usr/share/locale" -mindepth 1 -maxdepth 1 \
         ! -name 'en*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' ! -name 'it*' ! -name 'pt*' \
@@ -2873,39 +2873,46 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     $SUDO rm -rf "$ROOTFS_TARGET/recovery" "$ROOTFS_TARGET/live/filesystem.squashfs" \
                  "$ROOTFS_TARGET/var/lib/flatpak" "$ROOTFS_TARGET/opt/.ultimate-macOS-KVM"
 
-    $SUDO env "PATH=/usr/bin:/usr/sbin:/sbin:/bin:$PATH" mksquashfs "$ROOTFS_TARGET" "$SQUASHFS_OUT" \
-        -noappend \
-        $SQUASHFS_QUIET_FLAG \
-        -comp zstd -Xcompression-level "$SQUASHFS_LEVEL" \
-        -b 1048576 \
-        -processors "$BUILD_PROCESSORS" \
-        -e proc/* \
-        -e sys/* \
-        -e dev/* \
-        -e run/* \
-        -e tmp/* \
-        -e var/tmp/* \
-        -e var/log/* \
-        -e recovery/* \
-        -e live/* \
-        -e var/lib/flatpak/* \
-        -e opt/.ultimate-macOS-KVM/* \
-        -e root/.bash_history
+    # Lightweight Live Mode: use recovery's minimal squashfs as the Live installer
+    # environment (no GNOME in Live) + rootfs.btrfs.zst as the single OS image!
+    LIGHTWEIGHT_LIVE=false
+    if [ -f "$ISO_STAGING/recovery/filesystem.squashfs" ] && [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ] && [ -f "$ISO_STAGING/recovery/initramfs-recovery.img" ]; then
+        LIGHTWEIGHT_LIVE=true
+        echo "⚡ Lightweight Live Mode: skipping redundant 2.5GB desktop squashfs (using recovery Live + rootfs.btrfs.zst)..."
+        $SUDO rm -rf "$ISO_STAGING/live" "$ISO_STAGING/arch" "$ISO_STAGING/images/pulsaros-base.squashfs"
+        $SUDO mkdir -p "$ISO_STAGING/images"
+    else
+        $SUDO env "PATH=/usr/bin:/usr/sbin:/sbin:/bin:$PATH" mksquashfs "$ROOTFS_TARGET" "$SQUASHFS_OUT" \
+            -noappend \
+            $SQUASHFS_QUIET_FLAG \
+            -comp zstd -Xcompression-level "$SQUASHFS_LEVEL" \
+            -b 1048576 \
+            -processors "$BUILD_PROCESSORS" \
+            -e proc/* \
+            -e sys/* \
+            -e dev/* \
+            -e run/* \
+            -e tmp/* \
+            -e var/tmp/* \
+            -e var/log/* \
+            -e recovery/* \
+            -e live/* \
+            -e var/lib/flatpak/* \
+            -e opt/.ultimate-macOS-KVM/* \
+            -e root/.bash_history
 
-    # Also export standalone recovery SquashFS image for local recovery partition and GitHub Releases
-    VER_SUFFIX=""
-    if [ -n "$PULSAR_VERSION" ]; then
-        VER_SUFFIX="-${PULSAR_VERSION}"
+        VER_SUFFIX=""
+        if [ -n "$PULSAR_VERSION" ]; then
+            VER_SUFFIX="-${PULSAR_VERSION}"
+        fi
+        RECOVERY_SQUASHFS="$BUILD_DIR/pulsaros-${BRANCH}-${DISTRO}-${BOOTLOADER}${VER_SUFFIX}.squashfs"
+        echo "📦 Exporting standalone recovery SquashFS to $RECOVERY_SQUASHFS..."
+        $SUDO cp -f "$SQUASHFS_OUT" "$RECOVERY_SQUASHFS"
+
+        $SUDO mkdir -p "$ISO_STAGING/images" "$ISO_STAGING/arch/x86_64"
+        $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/images/pulsaros-base.squashfs"
+        $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/arch/x86_64/airootfs.sfs"
     fi
-    RECOVERY_SQUASHFS="$BUILD_DIR/pulsaros-${BRANCH}-${DISTRO}-${BOOTLOADER}${VER_SUFFIX}.squashfs"
-    echo "📦 Exporting standalone recovery SquashFS to $RECOVERY_SQUASHFS..."
-    $SUDO cp -f "$SQUASHFS_OUT" "$RECOVERY_SQUASHFS"
-
-    # Stage base OS image into standard paths inside ISO staging for offline recovery partition deployment
-    $SUDO mkdir -p "$ISO_STAGING/images" "$ISO_STAGING/arch/x86_64"
-    # Hardlinks for ISO_STAGING (won't be rsync'd)
-    $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/images/pulsaros-base.squashfs"
-    $SUDO ln -f "$SQUASHFS_OUT" "$ISO_STAGING/arch/x86_64/airootfs.sfs"
 
     # ── Omarchy-style Pre-baked Btrfs Subvolume Stream (btrfs send | zstd) ────
     # Enables 3-5 second sequential block-level installation via `zstd -dc | btrfs receive`
@@ -2951,7 +2958,10 @@ echo "📦 Compressing rootfs into SquashFS (zstd level 19)..."
     fi
 
 # 2. Copy Kernel and Initrd to ISO staging / Copiar Kernel e Initrd al directorio de la ISO
-if [ "$DISTRO" = "arch" ]; then
+if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
+    KERNEL_FILE="$ISO_STAGING/recovery/vmlinuz-recovery"
+    INITRD_FILE="$ISO_STAGING/recovery/initramfs-recovery.img"
+elif [ "$DISTRO" = "arch" ]; then
     # Already copied and configured above, just define the variables for subsequent steps
     KERNEL_FILE="$ISO_STAGING/live/vmlinuz"
     INITRD_FILE="$ISO_STAGING/live/initrd"
@@ -3069,7 +3079,24 @@ if [ -f /boot/grub/themes/Particle-circle-window/theme.txt ]; then
 fi
 EOF_LOOPBACK_HEAD
 
-    if [ "$DISTRO" = "arch" ]; then
+    if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ] && [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
+        cat <<'EOF_LIGHT' | $SUDO tee -a "$target_cfg" > /dev/null
+menuentry "Install Pulsar OS (RAM)" --class pulsaros-ram --class pulsaros --class gnu-linux --class os {
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G toram module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
+    initrd /recovery/initramfs-recovery.img
+}
+
+menuentry "Install Pulsar OS (Normal)" --class pulsaros --class gnu-linux --class os {
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
+    initrd /recovery/initramfs-recovery.img
+}
+
+menuentry "Install Pulsar OS (Legacy GPU / nomodeset)" --class pulsaros-legacy --class pulsaros --class gnu-linux --class os {
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt --
+    initrd /recovery/initramfs-recovery.img
+}
+EOF_LIGHT
+    elif [ "$DISTRO" = "arch" ]; then
         cat <<'EOF_ARCH' | $SUDO tee -a "$target_cfg" > /dev/null
 menuentry "Pulsar OS Live (RAM)" --class pulsaros-ram --class pulsaros --class gnu-linux --class os {
     linux /live/vmlinuz archisobasedir=live archisolabel=PULSAR_ISO img_dev=UUID=$imgdevuuid img_loop=$iso_path cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes copytoram=y plymouth.use-simpledrm=0 quiet splash loglevel=3 --
@@ -3246,7 +3273,7 @@ fi
 
 set vtoy_loop_param=""
 if [ -n "\${iso_path}" ]; then
-    if [ "$DISTRO" = "arch" ]; then
+if [ "$DISTRO" = "arch" ]; then
         if [ -z "\${imgdevuuid}" ]; then
             search --no-floppy --set=imgdev --file "\${iso_path}"
             probe -u \$imgdev --set=imgdevuuid
@@ -3507,13 +3534,33 @@ else
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT"
     EFI_IMG="$ISO_STAGING/boot/efi.img"
 
-    # Create a 340MB empty file and format it as FAT16 (eliminates FAT32 cluster warnings and has space for both regular and recovery kernels/initrds)
-    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=340 2>/dev/null
+    # In Lightweight Live Mode efi.img only needs recovery kernel+initrd (~83MB) -> 128MB FAT16 is plenty!
+    if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
+        $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=128 2>/dev/null
+    else
+        $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=340 2>/dev/null
+    fi
     $SUDO mkfs.vfat -F 16 "$EFI_IMG" >/dev/null
 
     REFIND_CONF_TMP="$BUILD_DIR/refind-${VARIANT_NAME}-${BOOTLOADER}-$$.conf"
     REFIND_MINIMAL_CONF_TMP="$BUILD_DIR/refind-minimal-${VARIANT_NAME}-${BOOTLOADER}-$$.conf"
     REFIND_THEME_DIR_TMP="$BUILD_DIR/refind-mac-theme-${VARIANT_NAME}-${BOOTLOADER}-$$"
+
+    if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
+        LIVE_LOADER="/EFI/BOOT/vmlinuz-recovery"
+        LIVE_INITRD="/EFI/BOOT/initramfs-recovery.img"
+        LIVE_RAM_OPTS="$RECOVERY_PARAMS toram"
+        LIVE_NORM_OPTS="$RECOVERY_PARAMS"
+        LIVE_DBG_OPTS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G nvme_load=yes fsck.mode=skip loglevel=7 noprompt"
+        LIVE_LEG_OPTS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt"
+    else
+        LIVE_LOADER="/EFI/BOOT/vmlinuz"
+        LIVE_INITRD="/EFI/BOOT/initrd"
+        LIVE_RAM_OPTS="$RAM_PARAMS"
+        LIVE_NORM_OPTS="$KERNEL_PARAMS"
+        LIVE_DBG_OPTS="$DEBUG_PARAMS"
+        LIVE_LEG_OPTS="$LEGACY_PARAMS"
+    fi
 
     # Create temporary refind.conf for the ISO boot (full config with theme — goes inside efi.img)
     cat <<EOF > "$REFIND_CONF_TMP"
@@ -3531,37 +3578,37 @@ include themes/rEFInd-Regular-Dark/theme.conf
 
 menuentry "Pulsar OS Live (RAM)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$RAM_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_RAM_OPTS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_normal.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$KERNEL_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_NORM_OPTS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$DEBUG_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_DBG_OPTS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_old.png
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$LEGACY_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_LEG_OPTS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
-    options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
+    options "$RECOVERY_PARAMS --"
 }
 EOF
 
@@ -3577,33 +3624,33 @@ default_selection "+,pulsaros,Pulsar OS Live (RAM)"
 hideui singleuser,hints
 
 menuentry "Pulsar OS Live (RAM)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$RAM_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_RAM_OPTS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$KERNEL_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_NORM_OPTS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$DEBUG_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_DBG_OPTS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
-    loader /EFI/BOOT/vmlinuz
-    initrd /EFI/BOOT/initrd
-    options "$LEGACY_PARAMS --"
+    loader $LIVE_LOADER
+    initrd $LIVE_INITRD
+    options "$LIVE_LEG_OPTS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
-    options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
+    options "$RECOVERY_PARAMS --"
 }
 EOF
 
@@ -3666,8 +3713,10 @@ EOF
     $SUDO cp "$REFIND_MINIMAL_CONF_TMP" "$ISO_STAGING/EFI/BOOT/refind.conf"
     
     # Copy kernels and initrds directly to the UEFI boot folder on the ISO
-    $SUDO cp "$ISO_STAGING/live/vmlinuz" "$ISO_STAGING/EFI/BOOT/vmlinuz"
-    $SUDO cp "$ISO_STAGING/live/initrd" "$ISO_STAGING/EFI/BOOT/initrd"
+    if [ "${LIGHTWEIGHT_LIVE:-false}" != "true" ]; then
+        $SUDO cp "$ISO_STAGING/live/vmlinuz" "$ISO_STAGING/EFI/BOOT/vmlinuz"
+        $SUDO cp "$ISO_STAGING/live/initrd" "$ISO_STAGING/EFI/BOOT/initrd"
+    fi
     if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
         $SUDO cp "$ISO_STAGING/recovery/vmlinuz-recovery" "$ISO_STAGING/EFI/BOOT/vmlinuz-recovery"
     fi
@@ -3691,8 +3740,10 @@ EOF
     $SUDO mcopy -s -i "$EFI_IMG" "$REFIND_THEME_DIR_TMP"/* ::/EFI/BOOT/themes/rEFInd-Regular-Dark/
     
     # Copy kernels and initrds directly to the efi.img FAT volume using mtools
-    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/vmlinuz" ::/EFI/BOOT/vmlinuz
-    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/initrd" ::/EFI/BOOT/initrd
+    if [ "${LIGHTWEIGHT_LIVE:-false}" != "true" ]; then
+        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/vmlinuz" ::/EFI/BOOT/vmlinuz
+        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/initrd" ::/EFI/BOOT/initrd
+    fi
     if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
         $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/recovery/vmlinuz-recovery" ::/EFI/BOOT/vmlinuz-recovery
     fi
