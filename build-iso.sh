@@ -3507,8 +3507,8 @@ else
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT"
     EFI_IMG="$ISO_STAGING/boot/efi.img"
 
-    # Create a 32MB empty file and format it as FAT16 (rEFInd + iso9660_x64.efi boots /live/* and /recovery/* directly from ISO9660, avoiding ~600MB kernel/initrd duplication)
-    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=32 2>/dev/null
+    # Create a 340MB empty file and format it as FAT16 (eliminates FAT32 cluster warnings and has space for both regular and recovery kernels/initrds)
+    $SUDO dd if=/dev/zero of="$EFI_IMG" bs=1M count=340 2>/dev/null
     $SUDO mkfs.vfat -F 16 "$EFI_IMG" >/dev/null
 
     REFIND_CONF_TMP="$BUILD_DIR/refind-${VARIANT_NAME}-${BOOTLOADER}-$$.conf"
@@ -3531,36 +3531,36 @@ include themes/rEFInd-Regular-Dark/theme.conf
 
 menuentry "Pulsar OS Live (RAM)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$RAM_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_normal.png
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$KERNEL_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$DEBUG_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_old.png
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$LEGACY_PARAMS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
-    loader /recovery/vmlinuz-recovery
-    initrd /recovery/initramfs-recovery.img
+    loader /EFI/BOOT/vmlinuz-recovery
+    initrd /EFI/BOOT/initramfs-recovery.img
     options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
 }
 EOF
@@ -3577,32 +3577,32 @@ default_selection "+,pulsaros,Pulsar OS Live (RAM)"
 hideui singleuser,hints
 
 menuentry "Pulsar OS Live (RAM)" {
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$RAM_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$KERNEL_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (No Plymouth / Debug)" {
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$DEBUG_PARAMS --"
 }
 
 menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
-    loader /live/vmlinuz
-    initrd /live/initrd
+    loader /EFI/BOOT/vmlinuz
+    initrd /EFI/BOOT/initrd
     options "$LEGACY_PARAMS --"
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
-    loader /recovery/vmlinuz-recovery
-    initrd /recovery/initramfs-recovery.img
+    loader /EFI/BOOT/vmlinuz-recovery
+    initrd /EFI/BOOT/initramfs-recovery.img
     options "boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --"
 }
 EOF
@@ -3664,6 +3664,16 @@ EOF
     $SUDO mkdir -p "$ISO_STAGING/EFI/BOOT/drivers_x64"
     $SUDO cp "$REFIND_SHARE_DIR/drivers_x64/"*.efi "$ISO_STAGING/EFI/BOOT/drivers_x64/" 2>/dev/null || true
     $SUDO cp "$REFIND_MINIMAL_CONF_TMP" "$ISO_STAGING/EFI/BOOT/refind.conf"
+    
+    # Copy kernels and initrds directly to the UEFI boot folder on the ISO
+    $SUDO cp "$ISO_STAGING/live/vmlinuz" "$ISO_STAGING/EFI/BOOT/vmlinuz"
+    $SUDO cp "$ISO_STAGING/live/initrd" "$ISO_STAGING/EFI/BOOT/initrd"
+    if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
+        $SUDO cp "$ISO_STAGING/recovery/vmlinuz-recovery" "$ISO_STAGING/EFI/BOOT/vmlinuz-recovery"
+    fi
+    if [ -f "$ISO_STAGING/recovery/initramfs-recovery.img" ]; then
+        $SUDO cp "$ISO_STAGING/recovery/initramfs-recovery.img" "$ISO_STAGING/EFI/BOOT/initramfs-recovery.img"
+    fi
 
     # 2. Populate the efi.img for El Torito boot using mtools (resolves cluster size warnings)
     echo "📥 Copiando archivos a efi.img usando mtools..."
@@ -3679,6 +3689,16 @@ EOF
     $SUDO mcopy -s -i "$EFI_IMG" "$REFIND_SHARE_DIR/icons"/* ::/EFI/BOOT/icons/
     $SUDO mmd -i "$EFI_IMG" ::/EFI/BOOT/themes/rEFInd-Regular-Dark
     $SUDO mcopy -s -i "$EFI_IMG" "$REFIND_THEME_DIR_TMP"/* ::/EFI/BOOT/themes/rEFInd-Regular-Dark/
+    
+    # Copy kernels and initrds directly to the efi.img FAT volume using mtools
+    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/vmlinuz" ::/EFI/BOOT/vmlinuz
+    $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/live/initrd" ::/EFI/BOOT/initrd
+    if [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
+        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/recovery/vmlinuz-recovery" ::/EFI/BOOT/vmlinuz-recovery
+    fi
+    if [ -f "$ISO_STAGING/recovery/initramfs-recovery.img" ]; then
+        $SUDO mcopy -i "$EFI_IMG" "$ISO_STAGING/recovery/initramfs-recovery.img" ::/EFI/BOOT/initramfs-recovery.img
+    fi
 
     # Cleanup temp build files
     $SUDO rm -f "$REFIND_CONF_TMP"
