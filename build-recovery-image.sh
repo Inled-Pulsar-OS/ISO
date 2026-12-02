@@ -350,6 +350,9 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/share/pulsaros-recovery" ]; then
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/share/pulsaros-recovery/." "$ROOTFS_REC/usr/share/pulsaros-recovery/" 2>/dev/null || true
     fi
+    $SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds"
+    $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" 2>/dev/null || true
+    $SUDO cp -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || true
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-timemachine" ]; then
         echo "📂 Overriding with local Time Machine package files..."
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
