@@ -2881,6 +2881,7 @@ if [ "$DISTRO" = "arch" ]; then
         echo "⚡ Lightweight Live Mode: skipping redundant 2.5GB desktop squashfs (using recovery Live + rootfs.btrfs.zst)..."
         $SUDO rm -rf "$ISO_STAGING/live" "$ISO_STAGING/arch" "$ISO_STAGING/images/pulsaros-base.squashfs"
         $SUDO mkdir -p "$ISO_STAGING/images"
+        echo "$DISTRO" | $SUDO tee "$ISO_STAGING/images/distro" >/dev/null
     else
         $SUDO env "PATH=/usr/bin:/usr/sbin:/sbin:/bin:$PATH" mksquashfs "$ROOTFS_TARGET" "$SQUASHFS_OUT" \
             -noappend \
@@ -3080,19 +3081,19 @@ fi
 EOF_LOOPBACK_HEAD
 
     if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ] && [ -f "$ISO_STAGING/recovery/vmlinuz-recovery" ]; then
-        cat <<'EOF_LIGHT' | $SUDO tee -a "$target_cfg" > /dev/null
+        cat <<EOF_LIGHT | $SUDO tee -a "$target_cfg" > /dev/null
 menuentry "Install Pulsar OS (RAM)" --class pulsaros-ram --class pulsaros --class gnu-linux --class os {
-    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G toram module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=\$iso_path pulsar.mode=installer pulsar.distro=$DISTRO components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G toram module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
     initrd /recovery/initramfs-recovery.img
 }
 
 menuentry "Install Pulsar OS (Normal)" --class pulsaros --class gnu-linux --class os {
-    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=\$iso_path pulsar.mode=installer pulsar.distro=$DISTRO components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt --
     initrd /recovery/initramfs-recovery.img
 }
 
 menuentry "Install Pulsar OS (Legacy GPU / nomodeset)" --class pulsaros-legacy --class pulsaros --class gnu-linux --class os {
-    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=$iso_path components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt --
+    linux /recovery/vmlinuz-recovery boot=live live-media-path=/recovery findiso=\$iso_path pulsar.mode=installer pulsar.distro=$DISTRO components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt --
     initrd /recovery/initramfs-recovery.img
 }
 EOF_LIGHT
@@ -3549,10 +3550,10 @@ else
     if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
         LIVE_LOADER="/EFI/BOOT/vmlinuz-recovery"
         LIVE_INITRD="/EFI/BOOT/initramfs-recovery.img"
-        LIVE_RAM_OPTS="$RECOVERY_PARAMS toram"
-        LIVE_NORM_OPTS="$RECOVERY_PARAMS"
-        LIVE_DBG_OPTS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G nvme_load=yes fsck.mode=skip loglevel=7 noprompt"
-        LIVE_LEG_OPTS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt"
+        LIVE_RAM_OPTS="$RECOVERY_PARAMS pulsar.mode=installer pulsar.distro=$DISTRO toram"
+        LIVE_NORM_OPTS="$RECOVERY_PARAMS pulsar.mode=installer pulsar.distro=$DISTRO"
+        LIVE_DBG_OPTS="boot=live live-media-path=/recovery pulsar.mode=installer pulsar.distro=$DISTRO components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G nvme_load=yes fsck.mode=skip loglevel=7 noprompt"
+        LIVE_LEG_OPTS="boot=live live-media-path=/recovery pulsar.mode=installer pulsar.distro=$DISTRO components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm nomodeset nvme_load=yes fsck.mode=skip loglevel=3 noprompt"
     else
         LIVE_LOADER="/EFI/BOOT/vmlinuz"
         LIVE_INITRD="/EFI/BOOT/initrd"

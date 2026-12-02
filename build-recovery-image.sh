@@ -343,6 +343,10 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
         echo "📂 Overriding with local Rust recovery assistant binary..."
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/bin/pulsar-recovery-assistant" "$ROOTFS_REC/usr/bin/"
     fi
+    if [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/bin/pulsaros-recovery" ]; then
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/bin/pulsaros-recovery" "$ROOTFS_REC/usr/bin/"
+        $SUDO chmod +x "$ROOTFS_REC/usr/bin/pulsaros-recovery"
+    fi
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/share/pulsaros-recovery" ]; then
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/share/pulsaros-recovery/." "$ROOTFS_REC/usr/share/pulsaros-recovery/" 2>/dev/null || true
     fi
@@ -526,9 +530,11 @@ xhost +local: 2>/dev/null || xhost + 2>/dev/null || true
 if command -v dbus-launch >/dev/null 2>&1; then
     eval \$(dbus-launch --sh-syntax)
 fi
-# Autostart the Pulsar OS Recovery Assistant (Openbox autostart does this too,
-# kept here so a broken user config can never leave the recovery without it).
-if [ -f /usr/bin/pulsar-recovery-assistant ]; then
+# Autostart the Pulsar OS Installer (recovery.py) in Live Installer mode,
+# or Recovery Assistant in Recovery mode.
+if grep -qw "pulsar.mode=installer" /proc/cmdline 2>/dev/null && [ -x /usr/bin/pulsaros-recovery ]; then
+    /usr/bin/pulsaros-recovery &
+elif [ -f /usr/bin/pulsar-recovery-assistant ]; then
     /usr/bin/pulsar-recovery-assistant &
 fi
 exec /usr/bin/openbox --config-file /etc/xdg/openbox/rc.xml
@@ -539,13 +545,17 @@ $SUDO cp -f "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" "$ROOTFS_REC/root/.xini
 $SUDO cp -f "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" "$ROOTFS_REC/etc/skel/.xinitrc"
 $SUDO chmod +x "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" "$ROOTFS_REC/home/live/.xinitrc" "$ROOTFS_REC/root/.xinitrc" "$ROOTFS_REC/etc/skel/.xinitrc"
 
-# Openbox autostart: launch the Recovery Assistant as soon as Openbox is up
+# Openbox autostart: launch Installer or Recovery Assistant depending on boot mode
 $SUDO bash -c "cat << 'OB_AUTOSTART' > '$ROOTFS_REC/etc/xdg/openbox/autostart'
-# Pulsar OS Recovery — start the assistant automatically
+# Pulsar OS Live / Recovery — start the appropriate assistant automatically
 if [ -x /usr/bin/flydrop-daemon ]; then
     /usr/bin/flydrop-daemon &
 fi
-/usr/bin/pulsar-recovery-assistant
+if grep -qw \"pulsar.mode=installer\" /proc/cmdline 2>/dev/null && [ -x /usr/bin/pulsaros-recovery ]; then
+    /usr/bin/pulsaros-recovery
+else
+    /usr/bin/pulsar-recovery-assistant
+fi
 OB_AUTOSTART"
 
 # Configure clean Openbox right-click menu
