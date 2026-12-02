@@ -521,10 +521,18 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export DISPLAY=:0
 export GDK_BACKEND=x11
 export NO_AT_BRIDGE=1
-export GTK_THEME=\"MacTahoe-Dark\"
+export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
 export XCURSOR_SIZE=\"24\"
-xsetroot -solid '#18181b'
+if command -v feh >/dev/null 2>&1; then
+    if [ -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png ]; then
+        feh --bg-fill /usr/share/backgrounds/pulsar-os-tahoe-blurred.png 2>/dev/null || true
+    elif [ -f /usr/share/backgrounds/pulsar-os-tahoe.png ]; then
+        feh --bg-fill /usr/share/backgrounds/pulsar-os-tahoe.png 2>/dev/null || true
+    fi
+else
+    xsetroot -solid '#1e293b'
+fi
 xset s off -dpms
 [ -f /root/.Xresources ] && xrdb -merge /root/.Xresources 2>/dev/null || true
 [ -f ~/.Xresources ] && xrdb -merge ~/.Xresources 2>/dev/null || true
@@ -568,6 +576,9 @@ $SUDO bash -c "cat << 'OB_MENU' > '$ROOTFS_REC/etc/xdg/openbox/menu.xml'
   <menu id=\"root-menu\" label=\"Pulsar OS Recovery\">
     <item label=\"Recovery Assistant\">
       <action name=\"Execute\"><command>/usr/bin/pulsar-recovery-assistant</command></action>
+    </item>
+    <item label=\"OpenCode\">
+      <action name=\"Execute\"><command>/usr/bin/xterm -title \"OpenCode\" -e /usr/local/bin/opencode</command></action>
     </item>
     <item label=\"FlyDrop\">
       <action name=\"Execute\"><command>/usr/bin/flydrop send</command></action>
@@ -824,20 +835,20 @@ PLYCONF"
 echo "🎨 Configuring MacTahoe theme, icons, and cursor theme into recovery environment..."
 $SUDO mkdir -p "$ROOTFS_REC/usr/share/themes" "$ROOTFS_REC/usr/share/icons"
 
-# 1. MacTahoe GTK Theme
-if [ ! -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark" ]; then
-    if [ -d "$BUILD_DIR/rootfs-target-stable-arch/usr/share/themes/MacTahoe-Dark" ]; then
-        $SUDO cp -r "$BUILD_DIR/rootfs-target-stable-arch/usr/share/themes/MacTahoe-Dark"* "$ROOTFS_REC/usr/share/themes/"
-    elif [ -d "$PULSAR_ROOT/PKG/build/pkg-staging/pulsaros-theme/usr/share/themes/MacTahoe-Dark" ]; then
-        $SUDO cp -r "$PULSAR_ROOT/PKG/build/pkg-staging/pulsaros-theme/usr/share/themes/MacTahoe-Dark"* "$ROOTFS_REC/usr/share/themes/"
-    elif [ -d "/usr/share/themes/MacTahoe-Dark" ]; then
-        $SUDO cp -r "/usr/share/themes/MacTahoe-Dark"* "$ROOTFS_REC/usr/share/themes/"
+# 1. MacTahoe GTK Theme (Light & Dark)
+if [ ! -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Light" ] || [ ! -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark" ]; then
+    if [ -d "$BUILD_DIR/rootfs-target-stable-arch/usr/share/themes/MacTahoe-Light" ]; then
+        $SUDO cp -r "$BUILD_DIR/rootfs-target-stable-arch/usr/share/themes/MacTahoe"* "$ROOTFS_REC/usr/share/themes/"
+    elif [ -d "$PULSAR_ROOT/PKG/build/pkg-staging/pulsaros-theme/usr/share/themes/MacTahoe-Light" ]; then
+        $SUDO cp -r "$PULSAR_ROOT/PKG/build/pkg-staging/pulsaros-theme/usr/share/themes/MacTahoe"* "$ROOTFS_REC/usr/share/themes/"
+    elif [ -d "/usr/share/themes/MacTahoe-Light" ]; then
+        $SUDO cp -r "/usr/share/themes/MacTahoe"* "$ROOTFS_REC/usr/share/themes/"
     else
         TEMP_THEME="/tmp/pulsaros-recovery-mactahoe"
         rm -rf "$TEMP_THEME"
         git clone --depth=1 "https://github.com/Inled-Pulsar-OS/MacTahoe-gtk-theme" "$TEMP_THEME" 2>/dev/null || true
         if [ -d "$TEMP_THEME" ]; then
-            $SUDO cp -r "$TEMP_THEME/src/MacTahoe-Dark"* "$ROOTFS_REC/usr/share/themes/" 2>/dev/null || true
+            $SUDO cp -r "$TEMP_THEME/src/MacTahoe"* "$ROOTFS_REC/usr/share/themes/" 2>/dev/null || true
             rm -rf "$TEMP_THEME"
         fi
     fi
@@ -906,11 +917,11 @@ $SUDO mkdir -p "$ROOTFS_REC/etc/gtk-3.0" "$ROOTFS_REC/home/live/.config/gtk-3.0"
 
 $SUDO bash -c "cat << 'GTK3CONF' > '$ROOTFS_REC/etc/gtk-3.0/settings.ini'
 [Settings]
-gtk-theme-name = MacTahoe-Dark
-gtk-icon-theme-name = MacTahoe-blue-dark
+gtk-theme-name = MacTahoe-Light
+gtk-icon-theme-name = MacTahoe-blue-light
 gtk-cursor-theme-name = MacTahoe-dark
 gtk-cursor-theme-size = 24
-gtk-application-prefer-dark-theme = 1
+gtk-application-prefer-dark-theme = 0
 gtk-font-name = Inter 10
 GTK3CONF"
 
@@ -918,11 +929,43 @@ $SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/home/live/.confi
 $SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/root/.config/gtk-3.0/settings.ini"
 $SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/etc/skel/.config/gtk-3.0/settings.ini"
 
-if [ -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark/gtk-4.0" ]; then
-    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark/gtk-4.0/"* "$ROOTFS_REC/home/live/.config/gtk-4.0/" 2>/dev/null || true
-    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark/gtk-4.0/"* "$ROOTFS_REC/root/.config/gtk-4.0/" 2>/dev/null || true
-    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Dark/gtk-4.0/"* "$ROOTFS_REC/etc/skel/.config/gtk-4.0/" 2>/dev/null || true
+if [ -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0" ]; then
+    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0/"* "$ROOTFS_REC/home/live/.config/gtk-4.0/" 2>/dev/null || true
+    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0/"* "$ROOTFS_REC/root/.config/gtk-4.0/" 2>/dev/null || true
+    $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0/"* "$ROOTFS_REC/etc/skel/.config/gtk-4.0/" 2>/dev/null || true
 fi
+
+# Preinstall OpenCode AI Assistant & Desktop Entry in Recovery OS
+echo "🤖 Installing OpenCode into recovery environment..."
+$SUDO mkdir -p "$ROOTFS_REC/usr/local/bin" "$ROOTFS_REC/usr/share/pixmaps" "$ROOTFS_REC/usr/share/icons/hicolor/128x128/apps" "$ROOTFS_REC/usr/share/applications"
+$SUDO curl -fsSL "https://s3-new.macosicons.com/macosicons/parse/OpenCode_asORabqMmv_lowResPng-b90500f28b.png" -o "$ROOTFS_REC/usr/share/pixmaps/opencode.png" 2>/dev/null || true
+if [ -s "$ROOTFS_REC/usr/share/pixmaps/opencode.png" ]; then
+    $SUDO cp -f "$ROOTFS_REC/usr/share/pixmaps/opencode.png" "$ROOTFS_REC/usr/share/icons/hicolor/128x128/apps/opencode.png"
+fi
+if [ ! -x "$ROOTFS_REC/usr/local/bin/opencode" ]; then
+    OC_TMP="/tmp/opencode-rec-dl"
+    rm -rf "$OC_TMP" && mkdir -p "$OC_TMP"
+    if curl -fsSL "https://github.com/anomalyco/opencode/releases/latest/download/opencode-linux-x64.tar.gz" -o "$OC_TMP/opencode.tar.gz" 2>/dev/null; then
+        tar -xzf "$OC_TMP/opencode.tar.gz" -C "$OC_TMP" 2>/dev/null || true
+        OC_BIN=$(find "$OC_TMP" -type f -name "opencode" | head -n1)
+        if [ -n "$OC_BIN" ]; then
+            $SUDO cp -f "$OC_BIN" "$ROOTFS_REC/usr/local/bin/opencode"
+            $SUDO chmod +x "$ROOTFS_REC/usr/local/bin/opencode"
+        fi
+    fi
+    rm -rf "$OC_TMP"
+fi
+$SUDO bash -c "cat << 'OCDESKTOP' > '$ROOTFS_REC/usr/share/applications/opencode.desktop'
+[Desktop Entry]
+Type=Application
+Name=OpenCode
+Comment=OpenCode AI Coding & Troubleshooting Assistant
+Exec=/usr/bin/xterm -title \"OpenCode\" -e /usr/local/bin/opencode
+Icon=/usr/share/pixmaps/opencode.png
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=false
+OCDESKTOP"
 
 # Set Xresources for MacTahoe cursors
 $SUDO bash -c "cat << 'XRES' > '$ROOTFS_REC/home/live/.Xresources'
@@ -934,7 +977,7 @@ $SUDO cp -f "$ROOTFS_REC/home/live/.Xresources" "$ROOTFS_REC/root/.Xresources"
 
 # Configure environment variables
 $SUDO bash -c "cat << 'ENVVARS' >> '$ROOTFS_REC/etc/environment'
-GTK_THEME=MacTahoe-Dark
+GTK_THEME=MacTahoe-Light
 XCURSOR_THEME=MacTahoe-dark
 XCURSOR_SIZE=24
 ENVVARS"
