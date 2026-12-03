@@ -581,7 +581,7 @@ $SUDO bash -c "cat << 'OB_MENU' > '$ROOTFS_REC/etc/xdg/openbox/menu.xml'
       <action name=\"Execute\"><command>/usr/bin/pulsar-recovery-assistant</command></action>
     </item>
     <item label=\"OpenCode\">
-      <action name=\"Execute\"><command>/usr/bin/xterm -title \"OpenCode\" -e /usr/local/bin/opencode</command></action>
+      <action name=\"Execute\"><command>/usr/bin/lxterminal -t \"OpenCode\" -e /usr/local/bin/opencode</command></action>
     </item>
     <item label=\"FlyDrop\">
       <action name=\"Execute\"><command>/usr/bin/flydrop send</command></action>
@@ -590,7 +590,7 @@ $SUDO bash -c "cat << 'OB_MENU' > '$ROOTFS_REC/etc/xdg/openbox/menu.xml'
       <action name=\"Execute\"><command>/usr/sbin/gparted</command></action>
     </item>
     <item label=\"Terminal\">
-      <action name=\"Execute\"><command>/usr/bin/xterm</command></action>
+      <action name=\"Execute\"><command>/usr/bin/lxterminal</command></action>
     </item>
     <separator/>
     <item label=\"Restart Desktop\">
@@ -994,6 +994,11 @@ corner-radius = 12;
 rounded-corners-exclude = [
   \"window_type = 'dock'\",
   \"window_type = 'desktop'\",
+  \"window_type = 'popup_menu'\",
+  \"window_type = 'dropdown_menu'\",
+  \"window_type = 'menu'\",
+  \"window_type = 'tooltip'\",
+  \"class_g = 'XTerm'\",
   \"fullscreen\"
 ];
 shadow = true;
@@ -1004,6 +1009,10 @@ shadow-opacity = 0.24;
 shadow-exclude = [
   \"window_type = 'dock'\",
   \"window_type = 'desktop'\",
+  \"window_type = 'popup_menu'\",
+  \"window_type = 'dropdown_menu'\",
+  \"window_type = 'menu'\",
+  \"window_type = 'tooltip'\",
   \"fullscreen\"
 ];
 PICOM"
@@ -1046,7 +1055,7 @@ $SUDO bash -c "cat << 'OCDESKTOP' > '$ROOTFS_REC/usr/share/applications/opencode
 Type=Application
 Name=OpenCode
 Comment=OpenCode AI Coding & Troubleshooting Assistant
-Exec=/usr/bin/xterm -title \"OpenCode\" -e /usr/local/bin/opencode
+Exec=/usr/bin/lxterminal -t \"OpenCode\" -e /usr/local/bin/opencode
 Icon=/usr/share/pixmaps/opencode.png
 Terminal=false
 Categories=Utility;Development;
