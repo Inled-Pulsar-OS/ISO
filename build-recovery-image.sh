@@ -332,7 +332,8 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
         pulsaros-timemachine \
         pulsaros-boot-icons \
         pulsaros-plymouth \
-        pulsaros-theme || true
+        pulsaros-theme \
+        seafari || true
     rm -f /etc/apt/apt.conf.d/99force-overwrite
     apt-get clean
 "
@@ -520,6 +521,7 @@ $SUDO bash -c "cat << 'XINIT' > '$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery'
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export DISPLAY=:0
 export GDK_BACKEND=x11
+export GSK_RENDERER=cairo
 export NO_AT_BRIDGE=1
 export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
@@ -989,7 +991,8 @@ XBM"
 done
 $SUDO bash -c "cat << 'PICOM' > '$ROOTFS_REC/etc/xdg/picom.conf'
 backend = \"xrender\";
-vsync = true;
+vsync = false;
+use-damage = false;
 corner-radius = 12;
 rounded-corners-exclude = [
   \"window_type = 'dock'\",
