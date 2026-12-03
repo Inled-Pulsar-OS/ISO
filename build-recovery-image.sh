@@ -332,8 +332,12 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
         pulsaros-timemachine \
         pulsaros-boot-icons \
         pulsaros-plymouth \
-        pulsaros-theme \
-        seafari || true
+        pulsaros-theme || true
+    # Install Seafari with its full runtime library dependencies (GTK3/DBus-GLib/NSS) so it never exits 255
+    apt-get install -y \
+        libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 \
+        seafari || apt-get install -y epiphany-browser || true
+    apt-get -f install -y 2>/dev/null || true
     rm -f /etc/apt/apt.conf.d/99force-overwrite
     apt-get clean
 "
@@ -523,6 +527,9 @@ export DISPLAY=:0
 export GDK_BACKEND=x11
 export GSK_RENDERER=cairo
 export NO_AT_BRIDGE=1
+# Silence kernel/console log spam on TTY1 during Openbox start/reboot
+[ -w /proc/sys/kernel/printk ] && echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true
+dmesg -n 1 2>/dev/null || true
 export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
 export XCURSOR_SIZE=\"24\"

@@ -2998,7 +2998,7 @@ fi
 # fsck.mode=skip evita que fsck bloquee/cielgue el arranque sobre discos
 # virtio (QEMU/GNOME Boxes).
 # ==============================================================================
-RECOVERY_PARAMS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=3 noprompt"
+RECOVERY_PARAMS="boot=live live-media-path=/recovery components locales=en_US.UTF-8 username=live autologin cow_spacesize=4G module_blacklist=pcspkr i915.modeset=1 amdgpu.modeset=1 amdgpu.dcdebugmask=0x10 radeon.modeset=1 nvme_load=yes fsck.mode=skip quiet splash loglevel=0 systemd.show_status=false rd.systemd.show_status=false rd.udev.log_level=0 noprompt"
 
 resolve_boot_icons() {
     if [ -d "$ROOTFS_TARGET/usr/share/pulsar-boot-icons" ]; then
@@ -3570,6 +3570,7 @@ enable_mouse
 mouse_speed 4
 mouse_size 16
 resolution max
+use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
@@ -3618,6 +3619,7 @@ EOF
     cat <<EOF > "$REFIND_MINIMAL_CONF_TMP"
 timeout 10
 resolution max
+use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
