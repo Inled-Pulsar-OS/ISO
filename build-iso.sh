@@ -2475,7 +2475,7 @@ unmount_tree "$ROOTFS_TARGET"
         (
             flock -x 200
             echo "📦 Building / Updating dedicated Debian Recovery environment..."
-            $SUDO env BRANCH="$BRANCH" USE_LOCAL_PKGS="$USE_LOCAL_PKGS" SQUASHFS_LEVEL="$SQUASHFS_LEVEL" bash "$SCRIPT_DIR/build-recovery-image.sh" --branch "$BRANCH" $([ "$USE_LOCAL_PKGS" = "true" ] && echo "--local-pkgs") || echo "⚠️ Notice: Recovery build finished with warnings, continuing..."
+            $SUDO env BRANCH="$BRANCH" USE_LOCAL_PKGS="$USE_LOCAL_PKGS" SQUASHFS_LEVEL="$SQUASHFS_LEVEL" bash "$SCRIPT_DIR/build-recovery-image.sh" --branch "$BRANCH" $([ "$USE_LOCAL_PKGS" = "true" ] && echo "--local-pkgs")
         ) 200>"$BUILD_DIR/.recovery.lock"
     fi
 
@@ -3579,6 +3579,7 @@ hideui singleuser,hints
 include themes/rEFInd-Regular-Dark/theme.conf
 
 menuentry "Pulsar OS Live (RAM)" {
+    graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
@@ -3586,6 +3587,7 @@ menuentry "Pulsar OS Live (RAM)" {
 }
 
 menuentry "Pulsar OS Live (Normal)" {
+    graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_normal.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
@@ -3607,6 +3609,7 @@ menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
+    graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
@@ -3627,12 +3630,14 @@ default_selection "+,pulsaros,Pulsar OS Live (RAM)"
 hideui singleuser,hints
 
 menuentry "Pulsar OS Live (RAM)" {
+    graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_RAM_OPTS --"
 }
 
 menuentry "Pulsar OS Live (Normal)" {
+    graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_NORM_OPTS --"
@@ -3651,6 +3656,7 @@ menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
 }
 
 menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
+    graphics on
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
     options "$RECOVERY_PARAMS --"

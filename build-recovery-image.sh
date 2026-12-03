@@ -528,7 +528,7 @@ export GDK_BACKEND=x11
 export GSK_RENDERER=cairo
 export NO_AT_BRIDGE=1
 # Silence kernel/console log spam on TTY1 during Openbox start/reboot
-[ -w /proc/sys/kernel/printk ] && echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true
+[ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
 dmesg -n 1 2>/dev/null || true
 export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
