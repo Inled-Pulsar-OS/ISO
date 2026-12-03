@@ -524,6 +524,9 @@ export NO_AT_BRIDGE=1
 export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
 export XCURSOR_SIZE=\"24\"
+if command -v picom >/dev/null 2>&1; then
+    picom --config /etc/xdg/picom.conf -b 2>/dev/null || true
+fi
 if command -v feh >/dev/null 2>&1; then
     if [ -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png ]; then
         feh --bg-fill /usr/share/backgrounds/pulsar-os-tahoe-blurred.png 2>/dev/null || true
@@ -611,10 +614,14 @@ $SUDO bash -c "cat << 'OB_RC' > '$ROOTFS_REC/etc/xdg/openbox/rc.xml'
     <followMouse>no</followMouse>
   </focus>
   <theme>
-    <name>Clearlooks</name>
-    <titleLayout>NLIMC</titleLayout>
-    <font place=\"ActiveWindow\"><name>sans</name><size>9</size></font>
-    <font place=\"InactiveWindow\"><name>sans</name><size>9</size></font>
+    <name>Pulsar-macOS</name>
+    <titleLayout>CIML</titleLayout>
+    <keepBorder>no</keepBorder>
+    <animateIconify>yes</animateIconify>
+    <font place=\"ActiveWindow\"><name>Inter</name><size>10</size><weight>SemiBold</weight><slant>Normal</slant></font>
+    <font place=\"InactiveWindow\"><name>Inter</name><size>10</size><weight>Normal</weight><slant>Normal</slant></font>
+    <font place=\"MenuHeader\"><name>Inter</name><size>10</size><weight>SemiBold</weight><slant>Normal</slant></font>
+    <font place=\"MenuItem\"><name>Inter</name><size>10</size><weight>Normal</weight><slant>Normal</slant></font>
   </theme>
   <desktops><number>1</number></desktops>
   <resize><drawContents>yes</drawContents></resize>
@@ -922,8 +929,84 @@ gtk-icon-theme-name = MacTahoe-blue-light
 gtk-cursor-theme-name = MacTahoe-dark
 gtk-cursor-theme-size = 24
 gtk-application-prefer-dark-theme = 0
+gtk-decoration-layout = close,minimize,maximize:
 gtk-font-name = Inter 10
 GTK3CONF"
+
+# Compact macOS Openbox Theme (Traffic Lights CIML + normal macOS titlebar height) + Picom 12px rounded corners
+$SUDO mkdir -p "$ROOTFS_REC/usr/share/themes/Pulsar-macOS/openbox-3" "$ROOTFS_REC/etc/xdg"
+$SUDO bash -c "cat << 'OBTHEME' > '$ROOTFS_REC/usr/share/themes/Pulsar-macOS/openbox-3/themerc'
+border.width: 1
+padding.width: 8
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.active.border.color: #d1d1d6
+window.inactive.border.color: #e5e5ea
+window.active.title.bg: flat solid
+window.active.title.bg.color: #f5f5f7
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #ececef
+window.active.label.bg: parentrelative
+window.active.label.text.color: #1d1d1f
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #8e8e93
+window.label.text.justify: center
+window.active.button.unpressed.bg: parentrelative
+window.active.button.hover.bg: parentrelative
+window.active.button.pressed.bg: parentrelative
+window.inactive.button.unpressed.bg: parentrelative
+window.active.button.close.unpressed.image.color: #ff5f57
+window.active.button.close.hover.image.color: #e0443e
+window.active.button.iconify.unpressed.image.color: #febc2e
+window.active.button.iconify.hover.image.color: #d89e24
+window.active.button.max.unpressed.image.color: #28c840
+window.active.button.max.hover.image.color: #1aab29
+window.inactive.button.close.unpressed.image.color: #d1d1d6
+window.inactive.button.iconify.unpressed.image.color: #d1d1d6
+window.inactive.button.max.unpressed.image.color: #d1d1d6
+menu.border.width: 1
+menu.border.color: #d1d1d6
+menu.title.bg: flat solid
+menu.title.bg.color: #f5f5f7
+menu.title.text.color: #1d1d1f
+menu.items.bg: flat solid
+menu.items.bg.color: #ffffff
+menu.items.text.color: #1d1d1f
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #0071e3
+menu.items.active.text.color: #ffffff
+OBTHEME"
+for _xbm in close iconify max max_toggled shade; do
+$SUDO bash -c "cat << 'XBM' > '$ROOTFS_REC/usr/share/themes/Pulsar-macOS/openbox-3/${_xbm}.xbm'
+#define circle_width 12
+#define circle_height 12
+static unsigned char circle_bits[] = {
+   0xf0, 0x00, 0xfc, 0x03, 0xfe, 0x07, 0xfe, 0x07, 0xff, 0x0f, 0xff, 0x0f,
+   0xff, 0x0f, 0xff, 0x0f, 0xfe, 0x07, 0xfe, 0x07, 0xfc, 0x03, 0xf0, 0x00 };
+XBM"
+done
+$SUDO bash -c "cat << 'PICOM' > '$ROOTFS_REC/etc/xdg/picom.conf'
+backend = \"xrender\";
+vsync = true;
+corner-radius = 12;
+rounded-corners-exclude = [
+  \"window_type = 'dock'\",
+  \"window_type = 'desktop'\",
+  \"fullscreen\"
+];
+shadow = true;
+shadow-radius = 16;
+shadow-offset-x = -12;
+shadow-offset-y = -8;
+shadow-opacity = 0.24;
+shadow-exclude = [
+  \"window_type = 'dock'\",
+  \"window_type = 'desktop'\",
+  \"fullscreen\"
+];
+PICOM"
 
 $SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/home/live/.config/gtk-3.0/settings.ini"
 $SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/root/.config/gtk-3.0/settings.ini"
@@ -934,6 +1017,9 @@ if [ -d "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0" ]; then
     $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0/"* "$ROOTFS_REC/root/.config/gtk-4.0/" 2>/dev/null || true
     $SUDO cp -rf "$ROOTFS_REC/usr/share/themes/MacTahoe-Light/gtk-4.0/"* "$ROOTFS_REC/etc/skel/.config/gtk-4.0/" 2>/dev/null || true
 fi
+$SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/home/live/.config/gtk-4.0/settings.ini"
+$SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/root/.config/gtk-4.0/settings.ini"
+$SUDO cp -f "$ROOTFS_REC/etc/gtk-3.0/settings.ini" "$ROOTFS_REC/etc/skel/.config/gtk-4.0/settings.ini"
 
 # Preinstall OpenCode AI Assistant & Desktop Entry in Recovery OS
 echo "🤖 Installing OpenCode into recovery environment..."

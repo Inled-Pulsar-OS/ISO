@@ -86,6 +86,8 @@ xinit
 dbus-x11
 x11-xserver-utils
 openbox
+picom
+fonts-inter
 xterm
 feh
 
