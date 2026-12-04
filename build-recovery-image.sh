@@ -465,10 +465,10 @@ TTYVHangup=yes
 StandardInput=tty
 StandardOutput=null
 StandardError=journal
-ExecStartPre=-/usr/bin/plymouth deactivate
-ExecStartPre=-/bin/sh -c 'echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true; dmesg -n 1 2>/dev/null || true; printf "\033[?25l\033[2J\033[H" > /dev/tty1 2>/dev/null || true'
+ExecStartPre=-/usr/bin/plymouth --quit --retain-splash
+ExecStartPre=-/usr/local/bin/pulsar-tty-quiet
 ExecStart=/usr/bin/xinit /etc/X11/xinit/xinitrc.recovery -- /usr/bin/X :0 vt1 -keeptty -nolisten tcp
-ExecStopPost=-/bin/sh -c 'printf "\033[?25l\033[2J\033[H" > /dev/tty1 2>/dev/null || true; plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true; plymouth --show-splash 2>/dev/null || true'
+ExecStopPost=-/usr/local/bin/pulsar-tty-shutdown
 Restart=always
 RestartSec=2
 
@@ -517,26 +517,39 @@ LogLevel=err
 LogTarget=journal
 SYSCONF"
 
-# Quiet reboot/poweroff helpers so Openbox never flashes console logs on shutdown
-$SUDO bash -c "cat << 'QREB' > '$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot'
+# Quiet TTY / shutdown helpers so Openbox never flashes console logs on boot or shutdown
+$SUDO tee "$ROOTFS_REC/usr/local/bin/pulsar-tty-quiet" > /dev/null << 'TTYQUIET'
 #!/bin/sh
-[ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
+[ -w /proc/sys/kernel/printk ] && echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true
 dmesg -n 1 2>/dev/null || true
-printf '\\033[?25l\\033[2J\\033[H' > /dev/tty1 2>/dev/null || true
+printf '\033[?25l\033[2J\033[H' > /dev/tty1 2>/dev/null || true
+TTYQUIET
+
+$SUDO tee "$ROOTFS_REC/usr/local/bin/pulsar-tty-shutdown" > /dev/null << 'TTYSHUT'
+#!/bin/sh
+[ -w /proc/sys/kernel/printk ] && echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true
+dmesg -n 1 2>/dev/null || true
+printf '\033[?25l\033[2J\033[H' > /dev/tty1 2>/dev/null || true
 plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true
 plymouth --show-splash 2>/dev/null || true
+TTYSHUT
+
+$SUDO tee "$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot" > /dev/null << 'QREB'
+#!/bin/sh
+/usr/local/bin/pulsar-tty-shutdown
 exec systemctl --no-wall reboot
-QREB"
-$SUDO bash -c "cat << 'QPWR' > '$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff'
+QREB
+
+$SUDO tee "$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff" > /dev/null << 'QPWR'
 #!/bin/sh
-[ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
-dmesg -n 1 2>/dev/null || true
-printf '\\033[?25l\\033[2J\\033[H' > /dev/tty1 2>/dev/null || true
-plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true
-plymouth --show-splash 2>/dev/null || true
+/usr/local/bin/pulsar-tty-shutdown
 exec systemctl --no-wall poweroff
-QPWR"
-$SUDO chmod +x "$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot" "$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff"
+QPWR
+
+$SUDO chmod +x "$ROOTFS_REC/usr/local/bin/pulsar-tty-quiet" \
+               "$ROOTFS_REC/usr/local/bin/pulsar-tty-shutdown" \
+               "$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot" \
+               "$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff"
 
 # Configure X11 permissions
 $SUDO mkdir -p "$ROOTFS_REC/etc/X11/xinit"
@@ -1328,6 +1341,8 @@ VERIFY_FAIL=""
 [ -x "$ROOTFS_REC/usr/bin/seafari" ]                  || VERIFY_FAIL="$VERIFY_FAIL seafari-browser"
 grep -q "exec /usr/bin/openbox" "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" 2>/dev/null \
     || VERIFY_FAIL="$VERIFY_FAIL xinitrc-runs-openbox"
+grep -q "ExecStart=/usr/bin/xinit" "$ROOTFS_REC/etc/systemd/system/pulsar-recovery-gui.service" 2>/dev/null \
+    || VERIFY_FAIL="$VERIFY_FAIL gui-service-missing-execstart"
 [ -L "$ROOTFS_REC/etc/systemd/system/graphical.target.wants/pulsar-recovery-gui.service" ] \
     || VERIFY_FAIL="$VERIFY_FAIL gui-service-not-enabled"
 [ -e "$ROOTFS_REC/etc/systemd/system/gdm3.service" ] && [ -L "$ROOTFS_REC/etc/systemd/system/gdm3.service" ] \
