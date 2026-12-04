@@ -1532,6 +1532,7 @@ $pkg_name"
                 pulsaros-essential \
                 pulsaros-welcome \
                 pulsaros-feedback \
+                pulsaros-notices \
                 pulsaros-flydrop \
                 pulsaros-recovery \
                 pulsaros-live-wallpaper \
@@ -1873,6 +1874,7 @@ EOF
                 pulsaros-essential \
                 pulsaros-welcome \
                 pulsaros-feedback \
+                pulsaros-notices \
                 pulsaros-flydrop \
                 pulsaros-recovery \
                 pulsaros-live-wallpaper \
@@ -2568,6 +2570,14 @@ unmount_tree "$ROOTFS_TARGET"
     fi
 
     # 6. pulsaros-essential (icons, wallpapers & gnome-background-properties)
+    if [ -d "$PULSAR_ROOT/PKG/pulsaros-notices" ]; then
+        $SUDO install -Dm755 "$PULSAR_ROOT/PKG/pulsaros-notices/usr/bin/pulsaros-notices-popup" "$ROOTFS_TARGET/usr/bin/pulsaros-notices-popup"
+        $SUDO install -Dm755 "$PULSAR_ROOT/PKG/pulsaros-notices/usr/bin/pulsaros-notices-check" "$ROOTFS_TARGET/usr/bin/pulsaros-notices-check"
+        $SUDO install -Dm644 "$PULSAR_ROOT/PKG/pulsaros-notices/usr/lib/systemd/user/pulsaros-notices.service" "$ROOTFS_TARGET/usr/lib/systemd/user/pulsaros-notices.service"
+        $SUDO install -Dm644 "$PULSAR_ROOT/PKG/pulsaros-notices/usr/lib/systemd/user/pulsaros-notices.timer" "$ROOTFS_TARGET/usr/lib/systemd/user/pulsaros-notices.timer"
+        $SUDO mkdir -p "$ROOTFS_TARGET/etc/systemd/user/timers.target.wants"
+        $SUDO ln -sf /usr/lib/systemd/user/pulsaros-notices.timer "$ROOTFS_TARGET/etc/systemd/user/timers.target.wants/pulsaros-notices.timer"
+    fi
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-essential" ]; then
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/icons/." "$ROOTFS_TARGET/usr/share/icons/" 2>/dev/null || true
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/pixmaps/." "$ROOTFS_TARGET/usr/share/pixmaps/" 2>/dev/null || true
