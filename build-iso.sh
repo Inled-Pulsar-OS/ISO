@@ -1890,14 +1890,14 @@ EOF
                 echo 'ℹ️ [Pulsar OS Live Debian] Apps pesadas y GNOME utilities se reservan para la instalación a disco.'
                 dpkg --purge --force-all pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
                     pulsaros-timemachine gaze sayri winboat pulsar-windows pulsar-store pulsaros-update \
-                    scrcpy gnome-tweaks file-roller gnome-text-editor gnome-disk-utility \
+                    gnome-tweaks file-roller gnome-text-editor gnome-disk-utility \
                     gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick droidtux 2>/dev/null || true
             else
                 echo '🌟 [Pulsar OS Live Big] Instalando suite completa de aplicaciones Debian en el Live...'
                 apt-get install -y --allow-downgrades --no-install-recommends \
                     pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
                     pulsaros-timemachine sayri driverman \
-                    scrcpy gnome-tweaks file-roller gnome-text-editor gnome-disk-utility gparted \
+                    gnome-tweaks file-roller gnome-text-editor gnome-disk-utility gparted \
                     gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick 2>/dev/null || true
                 dpkg --purge --force-all pulsar-store winboat droidtux pulsaros-update 2>/dev/null || true
             fi

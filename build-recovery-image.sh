@@ -333,11 +333,12 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
         pulsaros-boot-icons \
         pulsaros-plymouth \
         pulsaros-theme || true
-    # Install Seafari with its full runtime library dependencies (GTK3/DBus-GLib/NSS) so it never exits 255
+    # Install Seafari with its full runtime library dependencies (GTK3/DBus-GLib/NSS/ALSA) so it never exits 255
     apt-get install -y \
+        libasound2t64 libgtk-3-0t64 libdbus-1-3 libgdk-pixbuf-2.0-0 \
         libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 \
         libx11-xcb1 libxt6 libxcb-shm0 libfontconfig1 libfreetype6 \
-        seafari || { apt-get update && apt-get install -y --fix-missing libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 libx11-xcb1 libxt6 libxcb-shm0 seafari; }
+        seafari || { apt-get update && apt-get install -y --fix-missing libasound2t64 libgtk-3-0t64 libdbus-1-3 libgdk-pixbuf-2.0-0 libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 libx11-xcb1 libxt6 libxcb-shm0 seafari; }
     apt-get -f install -y 2>/dev/null || true
     rm -f /etc/apt/apt.conf.d/99force-overwrite
     apt-get clean
@@ -647,8 +648,8 @@ $SUDO bash -c "cat << 'OB_MENU' > '$ROOTFS_REC/etc/xdg/openbox/menu.xml'
     <item label=\"GParted\">
       <action name=\"Execute\"><command>/usr/sbin/gparted</command></action>
     </item>
-    <item label=\"Terminal\">
-      <action name=\"Execute\"><command>/usr/bin/lxterminal</command></action>
+    <item label=\"Root Terminal\">
+      <action name=\"Execute\"><command>/usr/bin/lxterminal -t \"Root Terminal\" -e /bin/bash</command></action>
     </item>
     <separator/>
     <item label=\"Restart Desktop\">
@@ -1339,6 +1340,11 @@ VERIFY_FAIL=""
 [ -x "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant" ] || VERIFY_FAIL="$VERIFY_FAIL recovery-assistant"
 [ -x "$ROOTFS_REC/usr/bin/flydrop" ]                  || VERIFY_FAIL="$VERIFY_FAIL flydrop-binary"
 [ -x "$ROOTFS_REC/usr/bin/seafari" ]                  || VERIFY_FAIL="$VERIFY_FAIL seafari-browser"
+if [ -f "$ROOTFS_REC/usr/lib/seafari/libxul.so" ]; then
+    if $SUDO chroot "$ROOTFS_REC" env LD_LIBRARY_PATH=/usr/lib/seafari ldd /usr/lib/seafari/libxul.so 2>/dev/null | grep -q "not found"; then
+        VERIFY_FAIL="$VERIFY_FAIL seafari-missing-libs"
+    fi
+fi
 grep -q "exec /usr/bin/openbox" "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" 2>/dev/null \
     || VERIFY_FAIL="$VERIFY_FAIL xinitrc-runs-openbox"
 grep -q "ExecStart=/usr/bin/xinit" "$ROOTFS_REC/etc/systemd/system/pulsar-recovery-gui.service" 2>/dev/null \
