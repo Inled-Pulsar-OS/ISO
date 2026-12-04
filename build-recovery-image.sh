@@ -336,7 +336,8 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     # Install Seafari with its full runtime library dependencies (GTK3/DBus-GLib/NSS) so it never exits 255
     apt-get install -y \
         libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 \
-        seafari || apt-get install -y epiphany-browser || true
+        libx11-xcb1 libxt6 libxcb-shm0 libfontconfig1 libfreetype6 \
+        seafari || { apt-get update && apt-get install -y --fix-missing libdbus-glib-1-2 libnss3 libxtst6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpci3 libx11-xcb1 libxt6 libxcb-shm0 seafari; }
     apt-get -f install -y 2>/dev/null || true
     rm -f /etc/apt/apt.conf.d/99force-overwrite
     apt-get clean
@@ -420,7 +421,7 @@ echo "🧹 Purging any leftover desktop stack (GNOME/display managers) from reco
 $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     export DEBIAN_FRONTEND=noninteractive
     apt-get purge -y gdm3 gdm gnome-shell gnome-core gnome-session \
-        lightdm sddm x-display-manager metacity mutter fluxbox 2>/dev/null || true
+        lightdm sddm x-display-manager metacity mutter fluxbox epiphany-browser epiphany-browser-data 2>/dev/null || true
     apt-get autoremove -y 2>/dev/null || true
     apt-get clean
 " || true
@@ -462,11 +463,12 @@ TTYPath=/dev/tty1
 TTYReset=yes
 TTYVHangup=yes
 StandardInput=tty
-StandardOutput=journal+console
-StandardError=journal+console
-ExecStartPre=-/usr/bin/plymouth --quit
-ExecStartPre=-/usr/bin/pkill -9 plymouthd
+StandardOutput=null
+StandardError=journal
+ExecStartPre=-/usr/bin/plymouth deactivate
+ExecStartPre=-/bin/sh -c 'echo "0 0 0 0" > /proc/sys/kernel/printk 2>/dev/null || true; dmesg -n 1 2>/dev/null || true; printf "\033[?25l\033[2J\033[H" > /dev/tty1 2>/dev/null || true'
 ExecStart=/usr/bin/xinit /etc/X11/xinit/xinitrc.recovery -- /usr/bin/X :0 vt1 -keeptty -nolisten tcp
+ExecStopPost=-/bin/sh -c 'printf "\033[?25l\033[2J\033[H" > /dev/tty1 2>/dev/null || true; plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true; plymouth --show-splash 2>/dev/null || true'
 Restart=always
 RestartSec=2
 
@@ -506,6 +508,36 @@ if [ ! -L "$ROOTFS_REC/etc/systemd/system/graphical.target.wants/pulsar-recovery
 fi
 echo "✅ pulsar-recovery-gui.service enabled (Openbox + Recovery Assistant on tty1)"
 
+# Silence systemd status lines on tty1 during boot/reboot/shutdown
+$SUDO mkdir -p "$ROOTFS_REC/etc/systemd/system.conf.d"
+$SUDO bash -c "cat << 'SYSCONF' > '$ROOTFS_REC/etc/systemd/system.conf.d/99-quiet.conf'
+[Manager]
+ShowStatus=no
+LogLevel=err
+LogTarget=journal
+SYSCONF"
+
+# Quiet reboot/poweroff helpers so Openbox never flashes console logs on shutdown
+$SUDO bash -c "cat << 'QREB' > '$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot'
+#!/bin/sh
+[ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
+dmesg -n 1 2>/dev/null || true
+printf '\\033[?25l\\033[2J\\033[H' > /dev/tty1 2>/dev/null || true
+plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true
+plymouth --show-splash 2>/dev/null || true
+exec systemctl --no-wall reboot
+QREB"
+$SUDO bash -c "cat << 'QPWR' > '$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff'
+#!/bin/sh
+[ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
+dmesg -n 1 2>/dev/null || true
+printf '\\033[?25l\\033[2J\\033[H' > /dev/tty1 2>/dev/null || true
+plymouthd --mode=shutdown --attach-to-session 2>/dev/null || true
+plymouth --show-splash 2>/dev/null || true
+exec systemctl --no-wall poweroff
+QPWR"
+$SUDO chmod +x "$ROOTFS_REC/usr/local/bin/pulsar-quiet-reboot" "$ROOTFS_REC/usr/local/bin/pulsar-quiet-poweroff"
+
 # Configure X11 permissions
 $SUDO mkdir -p "$ROOTFS_REC/etc/X11/xinit"
 $SUDO bash -c "cat << 'XWRAP' > '$ROOTFS_REC/etc/X11/Xwrapper.config'
@@ -522,14 +554,17 @@ done
 $SUDO bash -c "cat << 'XINIT' > '$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery'
 #!/bin/sh
 # Pulsar OS Recovery session: Openbox + Pulsar Recovery Assistant
+exec >/tmp/pulsaros-xinit.log 2>&1
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export DISPLAY=:0
 export GDK_BACKEND=x11
 export GSK_RENDERER=cairo
 export NO_AT_BRIDGE=1
+chmod 1777 /dev/shm 2>/dev/null || true
 # Silence kernel/console log spam on TTY1 during Openbox start/reboot
 [ -w /proc/sys/kernel/printk ] && echo \"0 0 0 0\" > /proc/sys/kernel/printk 2>/dev/null || true
 dmesg -n 1 2>/dev/null || true
+printf '\\033[?25l\\033[2J\\033[H' > /dev/tty1 2>/dev/null || true
 export GTK_THEME=\"MacTahoe-Light\"
 export XCURSOR_THEME=\"MacTahoe-dark\"
 export XCURSOR_SIZE=\"24\"
@@ -545,6 +580,7 @@ if command -v feh >/dev/null 2>&1; then
 else
     xsetroot -solid '#1e293b'
 fi
+plymouth --quit 2>/dev/null || true
 xset s off -dpms
 [ -f /root/.Xresources ] && xrdb -merge /root/.Xresources 2>/dev/null || true
 [ -f ~/.Xresources ] && xrdb -merge ~/.Xresources 2>/dev/null || true
@@ -606,10 +642,10 @@ $SUDO bash -c "cat << 'OB_MENU' > '$ROOTFS_REC/etc/xdg/openbox/menu.xml'
       <action name=\"Reconfigure\"/>
     </item>
     <item label=\"Reboot\">
-      <action name=\"Exit\"><command>/sbin/reboot</command></action>
+      <action name=\"Exit\"><command>/usr/local/bin/pulsar-quiet-reboot</command></action>
     </item>
     <item label=\"Shutdown\">
-      <action name=\"Exit\"><command>/sbin/poweroff</command></action>
+      <action name=\"Exit\"><command>/usr/local/bin/pulsar-quiet-poweroff</command></action>
     </item>
   </menu>
 </openbox_menu>
@@ -1289,6 +1325,7 @@ VERIFY_FAIL=""
 [ -x "$ROOTFS_REC/usr/bin/xinit" ]                    || VERIFY_FAIL="$VERIFY_FAIL xinit"
 [ -x "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant" ] || VERIFY_FAIL="$VERIFY_FAIL recovery-assistant"
 [ -x "$ROOTFS_REC/usr/bin/flydrop" ]                  || VERIFY_FAIL="$VERIFY_FAIL flydrop-binary"
+[ -x "$ROOTFS_REC/usr/bin/seafari" ]                  || VERIFY_FAIL="$VERIFY_FAIL seafari-browser"
 grep -q "exec /usr/bin/openbox" "$ROOTFS_REC/etc/X11/xinit/xinitrc.recovery" 2>/dev/null \
     || VERIFY_FAIL="$VERIFY_FAIL xinitrc-runs-openbox"
 [ -L "$ROOTFS_REC/etc/systemd/system/graphical.target.wants/pulsar-recovery-gui.service" ] \

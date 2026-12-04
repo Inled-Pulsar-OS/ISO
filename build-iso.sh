@@ -1430,7 +1430,7 @@ $pkg_name"
 
             # Install optional apps if published in repository
             pacman -S --needed --noconfirm --overwrite '*' \
-                seafari appinstall droidtux pulsaros-circle-to-search 2>/dev/null || true
+                seafari appinstall pulsaros-circle-to-search 2>/dev/null || true
 
             if ! $BIG_ISO; then
                 # Strip heavy third-party VM runners in minimal mode while keeping full native Pulsar OS suite
@@ -1557,7 +1557,7 @@ $pkg_name"
                 echo '🌟 [Pulsar OS Live Big] Instalando suite completa de aplicaciones Arch en el entorno Live...'
                 /usr/bin/pacman -S --needed --noconfirm --overwrite '*' \
                     pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri driverman pulsar-windows scrcpy gnome-tweaks file-roller \
+                    pulsaros-timemachine gaze sayri driverman pulsar-windows gnome-tweaks file-roller \
                     gnome-text-editor gnome-disk-utility gparted gnome-system-monitor 2>/dev/null || true
                 /usr/bin/pacman -Rdd --noconfirm pulsar-store winboat-bin droidtux pulsaros-update 2>/dev/null || true
             fi
