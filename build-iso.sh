@@ -1719,7 +1719,7 @@ EOF
         $SUDO cp "$LOCAL_DEBS_DIR"/*.deb "$ROOTFS_TARGET/opt/pulsar-pkgs/"
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/*calamares*
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/*-debug*
-        $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/gnome-control-center*.deb
+        $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/gnome-control-center*.deb "$ROOTFS_TARGET/opt/pulsar-pkgs"/pulsaros-control-center*.deb
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/nautilus*.deb
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/gnome-system-monitor*.deb
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/totem*.deb
@@ -1737,7 +1737,7 @@ EOF
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/*calamares*
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/*-debug*
         # Remove conflicting legacy GNOME packages so only the Next apps are installed
-        $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gnome-control-center*.deb
+        $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gnome-control-center*.deb "$ROOTFS_TARGET/tmp/packages"/pulsaros-control-center*.deb
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/nautilus*.deb
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gnome-system-monitor*.deb
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/totem*.deb
@@ -1794,7 +1794,7 @@ EOF
             yes | apt-get install -y --allow-downgrades --no-install-recommends $BOOTLOADER_PKGS
             # In the live ISO we install the native Pulsar Next apps (finder, system-settings, system-monitor, video-player, calculator)
             # Remove conflicting legacy GNOME packages first
-            dpkg --purge --force-all gnome-control-center nautilus gnome-system-monitor totem 2>/dev/null || true
+            dpkg --purge --force-all gnome-control-center pulsaros-control-center nautilus gnome-system-monitor totem 2>/dev/null || true
             yes | apt-get install -y --allow-downgrades \
                 /tmp/packages/*.deb \
                 appinstall \
