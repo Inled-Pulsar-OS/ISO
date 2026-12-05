@@ -1864,7 +1864,8 @@ EOF
                 pulsaros-symbols \
                 pulsaros-gnome \
                 nautilus \
-                pulsaros-control-center \
+                system-settings \
+                pulsar-ui \
                 pulsaros-global-menu \
                 pulsaros-spotlight-launcher \
                 pulsaros-circle-to-search \
