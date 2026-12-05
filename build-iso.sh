@@ -3584,11 +3584,11 @@ use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
-default_selection "+,pulsaros,Pulsar OS Live (RAM)"
+default_selection "+,Install Pulsar OS,pulsaros"
 hideui singleuser,hints
 include themes/rEFInd-Regular-Dark/theme.conf
 
-menuentry "Pulsar OS Live (RAM)" {
+menuentry "Install Pulsar OS — Click here to open the installer" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
     loader $LIVE_LOADER
@@ -3596,29 +3596,14 @@ menuentry "Pulsar OS Live (RAM)" {
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Pulsar OS Live (Normal)" {
-    graphics on
-    icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_normal.png
-    loader $LIVE_LOADER
-    initrd $LIVE_INITRD
-    options "$LIVE_NORM_OPTS --"
-}
-
-menuentry "Pulsar OS Live (No Plymouth / Debug)" {
+menuentry "Pulsar OS Debug — Verbose boot logs (No splash)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
-    icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_old.png
-    loader $LIVE_LOADER
-    initrd $LIVE_INITRD
-    options "$LIVE_LEG_OPTS --"
-}
-
-menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
+menuentry "Pulsar OS Recovery — Emergency repair & tools" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
@@ -3636,36 +3621,23 @@ use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
-default_selection "+,pulsaros,Pulsar OS Live (RAM)"
+default_selection "+,Install Pulsar OS,pulsaros"
 hideui singleuser,hints
 
-menuentry "Pulsar OS Live (RAM)" {
+menuentry "Install Pulsar OS — Click here to open the installer" {
     graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Pulsar OS Live (Normal)" {
-    graphics on
-    loader $LIVE_LOADER
-    initrd $LIVE_INITRD
-    options "$LIVE_NORM_OPTS --"
-}
-
-menuentry "Pulsar OS Live (No Plymouth / Debug)" {
+menuentry "Pulsar OS Debug — Verbose boot logs (No splash)" {
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Pulsar OS Live (Legacy Hardware / GPU nomodeset)" {
-    loader $LIVE_LOADER
-    initrd $LIVE_INITRD
-    options "$LIVE_LEG_OPTS --"
-}
-
-menuentry "Pulsar OS Recovery (Emergency & Bootloader Repair)" {
+menuentry "Pulsar OS Recovery — Emergency repair & tools" {
     graphics on
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
