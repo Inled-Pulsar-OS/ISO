@@ -3590,7 +3590,7 @@ default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 include themes/rEFInd-Regular-Dark/theme.conf
 
-menuentry "Install PulsarOS" {
+menuentry "Install PulsarOS — Click here to open the installer" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
     loader $LIVE_LOADER
@@ -3598,14 +3598,14 @@ menuentry "Install PulsarOS" {
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Debug Mode" {
+menuentry "Debug Mode — Verbose boot logs (No splash)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Recovery" {
+menuentry "Recovery — Emergency repair & tools" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
@@ -3626,20 +3626,20 @@ dont_scan_files *
 default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 
-menuentry "Install PulsarOS" {
+menuentry "Install PulsarOS — Click here to open the installer" {
     graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Debug Mode" {
+menuentry "Debug Mode — Verbose boot logs (No splash)" {
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Recovery" {
+menuentry "Recovery — Emergency repair & tools" {
     graphics on
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
@@ -3677,7 +3677,34 @@ EOF
         $SUDO cp -f "$BOOT_ICONS_DIR/recovery.png" "$REFIND_THEME_DIR_TMP/icons/os_recovery.png" 2>/dev/null || true
         $SUDO cp -f "$BOOT_ICONS_DIR/recovery.png" "$REFIND_THEME_DIR_TMP/icons/os_pulsaros_recovery.png" 2>/dev/null || true
     fi
-    $SUDO curl -fsSL "https://hosted.inled.es/cdn/pulsaros-installer-logo.png" -o "$REFIND_THEME_DIR_TMP/icons/os_pulsaros_toram.png" 2>/dev/null || true
+    if $SUDO curl -fsSL "https://hosted.inled.es/cdn/pulsaros-installer-logo.png" -o "$REFIND_THEME_DIR_TMP/icons/os_pulsaros_toram.png" 2>/dev/null; then
+        $SUDO python3 -c "
+import os
+from PIL import Image, ImageDraw, ImageFont
+img_path = '$REFIND_THEME_DIR_TMP/icons/os_pulsaros_toram.png'
+label = 'Install PulsarOS'
+font_paths = [
+    '/usr/share/fonts/truetype/tahoe-sddm/SFUIText-Semibold.otf',
+    '/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf',
+    '/usr/share/fonts/gnu-free/FreeSansBold.otf',
+]
+font_path = next((p for p in font_paths if os.path.exists(p)), None)
+font = ImageFont.truetype(font_path, 13) if font_path else ImageFont.load_default()
+orig = Image.open(img_path).convert('RGBA')
+bbox = orig.getbbox()
+cropped = orig.crop(bbox) if bbox else orig
+cropped.thumbnail((72, 72), Image.Resampling.LANCZOS)
+canvas = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+canvas.paste(cropped, ((128 - cropped.width) // 2, 8 + (72 - cropped.height) // 2), cropped)
+draw = ImageDraw.Draw(canvas)
+tb = draw.textbbox((0, 0), label, font=font)
+tx, ty = (128 - (tb[2] - tb[0])) // 2, 94
+for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1), (0, 2), (1, 1), (-1, 1)]:
+    draw.text((tx + dx, ty + dy), label, font=font, fill=(0, 0, 0, 230))
+draw.text((tx, ty), label, font=font, fill=(245, 245, 247, 255))
+canvas.save(img_path, 'PNG')
+" 2>/dev/null || true
+    fi
 
     # Ensure theme is permanently available in rootfs and live ISO staging
     $SUDO mkdir -p "$ROOTFS_TARGET/usr/share/refind/themes/rEFInd-Regular-Dark"
