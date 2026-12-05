@@ -2527,6 +2527,8 @@ unmount_tree "$ROOTFS_TARGET"
     $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-global-menu/usr/bin/pulsaros-power-action" "$ROOTFS_TARGET/usr/bin/" 2>/dev/null || true
     $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-global-menu/usr/bin/pulsaros-setup-hibernation" "$ROOTFS_TARGET/usr/bin/" 2>/dev/null || true
     $SUDO chmod +x "$ROOTFS_TARGET/usr/bin/pulsaros-power-action" "$ROOTFS_TARGET/usr/bin/pulsaros-setup-hibernation" 2>/dev/null || true
+    [ -f "$ROOTFS_TARGET/usr/bin/unix_chkpwd" ] && $SUDO chmod 6755 "$ROOTFS_TARGET/usr/bin/unix_chkpwd" 2>/dev/null || true
+    [ -f "$ROOTFS_TARGET/usr/bin/pamtester" ] && $SUDO chmod 4755 "$ROOTFS_TARGET/usr/bin/pamtester" 2>/dev/null || true
     # 4. pulsaros-circle-to-search
     $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-circle-to-search/usr/bin/pulsar-circle-to-search" "$ROOTFS_TARGET/usr/bin/" 2>/dev/null || true
     $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-circle-to-search/usr/share/gnome-shell/extensions/pulsar-circle-to-search@inled.es" "$ROOTFS_TARGET/usr/share/gnome-shell/extensions/" 2>/dev/null || true
@@ -3584,11 +3586,11 @@ use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
-default_selection "+,Install Pulsar OS,pulsaros"
+default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 include themes/rEFInd-Regular-Dark/theme.conf
 
-menuentry "Install Pulsar OS — Click here to open the installer" {
+menuentry "Install PulsarOS" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
     loader $LIVE_LOADER
@@ -3596,14 +3598,14 @@ menuentry "Install Pulsar OS — Click here to open the installer" {
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Pulsar OS Debug — Verbose boot logs (No splash)" {
+menuentry "Debug Mode" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Pulsar OS Recovery — Emergency repair & tools" {
+menuentry "Recovery" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
@@ -3621,23 +3623,23 @@ use_graphics_for linux,osx,windows
 scanfor manual
 dont_scan_dirs EFI,live,recovery,boot,EFI/BOOT/drivers_x64,themes
 dont_scan_files *
-default_selection "+,Install Pulsar OS,pulsaros"
+default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 
-menuentry "Install Pulsar OS — Click here to open the installer" {
+menuentry "Install PulsarOS" {
     graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Pulsar OS Debug — Verbose boot logs (No splash)" {
+menuentry "Debug Mode" {
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Pulsar OS Recovery — Emergency repair & tools" {
+menuentry "Recovery" {
     graphics on
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
@@ -3675,6 +3677,7 @@ EOF
         $SUDO cp -f "$BOOT_ICONS_DIR/recovery.png" "$REFIND_THEME_DIR_TMP/icons/os_recovery.png" 2>/dev/null || true
         $SUDO cp -f "$BOOT_ICONS_DIR/recovery.png" "$REFIND_THEME_DIR_TMP/icons/os_pulsaros_recovery.png" 2>/dev/null || true
     fi
+    $SUDO curl -fsSL "https://hosted.inled.es/cdn/pulsaros-installer-logo.png" -o "$REFIND_THEME_DIR_TMP/icons/os_pulsaros_toram.png" 2>/dev/null || true
 
     # Ensure theme is permanently available in rootfs and live ISO staging
     $SUDO mkdir -p "$ROOTFS_TARGET/usr/share/refind/themes/rEFInd-Regular-Dark"
