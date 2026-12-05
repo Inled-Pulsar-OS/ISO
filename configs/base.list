@@ -19,9 +19,6 @@ dbus
 # GNOME Base
 gnome-shell
 gnome-session
-system-settings
-pulsar-ui
-pulsaros-symbols
 # SDDM Base
 sddm
 qt6-image-formats-plugins
