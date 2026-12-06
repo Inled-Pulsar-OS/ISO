@@ -2433,6 +2433,13 @@ EOF
         if command -v update-initramfs >/dev/null 2>&1; then
             update-initramfs -u -k all
         fi
+        if [ -f /etc/grub.d/10_linux ]; then
+            sed -i 's/^quiet_boot="0"/quiet_boot="1"/' /etc/grub.d/10_linux || true
+            sed -i 's/if \[ x"\$quiet_boot" = x0 \] || \[ x"\$type" != xsimple \]; then/if [ x"$quiet_boot" = x0 ]; then/g' /etc/grub.d/10_linux || true
+        fi
+        if [ -f /etc/grub.d/05_debian_theme ]; then
+            chmod 644 /etc/grub.d/05_debian_theme || true
+        fi
     "
 fi
 
