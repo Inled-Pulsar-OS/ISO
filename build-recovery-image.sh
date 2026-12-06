@@ -322,7 +322,7 @@ Pin-Priority: 990
 INLEDPIN"
 
 # Install Pulsar OS packages from apt.inled.es
-echo "📦 Installing Pulsar OS packages (pulsaros-recovery, pulsaros-timemachine, pulsaros-boot-icons, pulsaros-plymouth, pulsaros-theme)..."
+echo "📦 Installing Pulsar OS packages (pulsaros-recovery, pulsaros-timemachine, pulsaros-flydrop, pulsaros-boot-icons, pulsaros-plymouth, pulsaros-theme)..."
 $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     export DEBIAN_FRONTEND=noninteractive
     echo 'DPkg::options { \"--force-overwrite\"; };' > /etc/apt/apt.conf.d/99force-overwrite
@@ -330,6 +330,7 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     apt-get install -y --no-install-recommends \
         pulsaros-recovery \
         pulsaros-timemachine \
+        pulsaros-flydrop \
         pulsaros-boot-icons \
         pulsaros-plymouth \
         pulsaros-theme || true
