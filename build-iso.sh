@@ -2154,7 +2154,7 @@ if [ "$DISTRO" = "arch" ]; then
     # from the host's mkinitcpio.conf being inherited by the rootfs.
     if [ -f "$ROOTFS_TARGET/etc/mkinitcpio.conf" ]; then
         echo "⚙️ Estableciendo HOOKS y MODULES canónicos en /etc/mkinitcpio.conf del sistema instalado..."
-        $SUDO sed -i 's/^HOOKS=.*/HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole plymouth block filesystems fsck btrfs)/' \
+        $SUDO sed -i 's/^HOOKS=.*/HOOKS=(base systemd microcode modconf kms keyboard sd-vconsole plymouth sd-encrypt block filesystems fsck btrfs)/' \
             "$ROOTFS_TARGET/etc/mkinitcpio.conf"
         $SUDO sed -i 's/^MODULES=.*/MODULES=(i915 amdgpu radeon nouveau virtio_gpu bochs vboxvideo vmwgfx 9p 9pnet 9pnet_virtio virtio_pci virtio_blk)/' \
             "$ROOTFS_TARGET/etc/mkinitcpio.conf"
@@ -2389,6 +2389,10 @@ nameserver 1.0.0.1
 EOF
 else
     echo "--- 🔄 Finalizando y actualizando initramfs y servicios de sistema (Debian) ---"
+    DEBIAN_LIGHTWEIGHT_PREBAKE=false
+    if [ -f "$SCRIPT_DIR/build/recovery-out/filesystem.squashfs" ] && [ -f "$SCRIPT_DIR/build/recovery-out/vmlinuz-recovery" ] && [ -f "$SCRIPT_DIR/build/recovery-out/initramfs-recovery.img" ]; then
+        DEBIAN_LIGHTWEIGHT_PREBAKE=true
+    fi
     $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
         export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         mkdir -p /etc/systemd/system/poweroff.target.wants \
@@ -2416,6 +2420,15 @@ HibernateState=disk
 EOF
         if command -v plymouth-set-default-theme >/dev/null 2>&1; then
             plymouth-set-default-theme pulsar-plymouth 2>/dev/null || true
+        fi
+        mkdir -p /etc/initramfs-tools/conf.d
+        echo 'RESUME=none' > /etc/initramfs-tools/conf.d/resume
+        # In Lightweight Live Mode, recovery boots the Live ISO so the target rootfs
+        # does not need live-boot hooks inside its pre-baked initrd.
+        if [ '$DEBIAN_LIGHTWEIGHT_PREBAKE' = 'true' ]; then
+            dpkg --purge --force-all live-boot live-boot-initramfs-tools live-config live-config-systemd >/dev/null 2>&1 || true
+            rm -rf /usr/share/initramfs-tools/hooks/live /usr/share/initramfs-tools/scripts/live* 2>/dev/null || true
+            touch /etc/pulsaros-universal-initramfs
         fi
         if command -v update-initramfs >/dev/null 2>&1; then
             update-initramfs -u -k all
@@ -2460,6 +2473,7 @@ if [ "$DISTRO" = "arch" ]; then
     $SUDO rm -f "$ROOTFS_TARGET/etc/mkinitcpio.conf.d/archiso.conf"
     # Show the actual error (not swallowed).
     $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "mkinitcpio -P"
+    $SUDO touch "$ROOTFS_TARGET/etc/pulsaros-universal-initramfs"
 fi
 
 # 0. Clean temporary logs, test accounts, and unmount virtual filesystems prior to packaging
@@ -2960,7 +2974,7 @@ if [ "$DISTRO" = "arch" ]; then
                 --exclude='root/.bash_history' \
                 "$ROOTFS_TARGET/" "$BTRFS_STAGE_MNT/@/"
             $SUDO btrfs subvolume snapshot -r "$BTRFS_STAGE_MNT/@" "$BTRFS_STAGE_MNT/@_ro" >/dev/null
-            $SUDO btrfs send "$BTRFS_STAGE_MNT/@_ro" | zstd -T0 --ultra -22 -q -o "$BTRFS_STREAM_OUT"
+            $SUDO btrfs send "$BTRFS_STAGE_MNT/@_ro" | zstd -T4 -19 -q -o "$BTRFS_STREAM_OUT"
             $SUDO umount "$BTRFS_STAGE_MNT"
             $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT"
             echo "✅ Btrfs block stream created: $($SUDO du -h "$BTRFS_STREAM_OUT" | cut -f1)"
