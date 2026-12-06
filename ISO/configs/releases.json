@@ -1,5 +1,5 @@
 {
-  "latest_edition": "bittenfruit",
+  "latest_edition": "preview",
   "mirrors": [
     {
       "id": "auto",
@@ -10,7 +10,7 @@
     "bittenfruit": {
       "id": "bittenfruit",
       "name": "Bittenfruit",
-      "latest_version": "1.2-beta-unstable",
+      "latest_version": "2.0-preview",
       "versions": {
         "1.0": {
           "arch": {
@@ -195,6 +195,75 @@
               "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-unstable-debian-refind-1.2-beta-unstable-bittenfruit.squashfs",
               "sha256": "89106583da170d22970da4eafde002c10ab5c8421f1e7ce8b5c4e9b8ec394404",
               "size_bytes": 2979024896
+            }
+          }
+        },
+        "2.0-preview": {
+          "branch": "stable",
+          "arch": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-arch-grub-2.0-preview-bittenfruit.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-arch-grub-2.0-preview-bittenfruit.squashfs",
+              "sha256": "",
+              "size_bytes": 3145728000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-arch-refind-2.0-preview-bittenfruit.squashfs",
+              "sha256": "",
+              "size_bytes": 3145728000
+            }
+          },
+          "debian": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-debian-grub-2.0-preview-bittenfruit.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-debian-grub-2.0-preview-bittenfruit.squashfs",
+              "sha256": "",
+              "size_bytes": 2800000000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-debian-refind-2.0-preview-bittenfruit.squashfs",
+              "sha256": "",
+              "size_bytes": 2800000000
+            }
+          }
+        }
+      }
+    },
+    "preview": {
+      "id": "preview",
+      "name": "Preview",
+      "latest_version": "2.0",
+      "versions": {
+        "2.0": {
+          "branch": "stable",
+          "arch": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-arch-grub-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-arch-grub-2.0-preview.squashfs",
+              "sha256": "",
+              "size_bytes": 3145728000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-arch-refind-2.0-preview.squashfs",
+              "sha256": "",
+              "size_bytes": 3145728000
+            }
+          },
+          "debian": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-debian-grub-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-debian-grub-2.0-preview.squashfs",
+              "sha256": "",
+              "size_bytes": 2800000000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
+              "squashfs": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-debian-refind-2.0-preview.squashfs",
+              "sha256": "",
+              "size_bytes": 2800000000
             }
           }
         }

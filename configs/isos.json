@@ -1,5 +1,5 @@
 {
-  "latest_edition": "bittenfruit",
+  "latest_edition": "preview",
   "mirrors": [
     {
       "id": "auto",
@@ -10,7 +10,7 @@
     "bittenfruit": {
       "id": "bittenfruit",
       "name": "Bittenfruit",
-      "latest_version": "1.2-beta-unstable",
+      "latest_version": "2.0-preview",
       "versions": {
         "1.0": {
           "arch": {
@@ -173,6 +173,33 @@
               "size_bytes": 4430684160
             }
           }
+        },
+        "2.0-preview": {
+          "branch": "stable",
+          "arch": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-arch-grub-2.0-preview-bittenfruit.iso",
+              "sha256": "",
+              "size_bytes": 3145728000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
+              "sha256": "9faa7894933fe7128278d4c6dea041635e900bd37c7d632ad678b1f9f945045f",
+              "size_bytes": 1396899840
+            }
+          },
+          "debian": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-bittenfruit-debian-grub-2.0-preview-bittenfruit.iso",
+              "sha256": "",
+              "size_bytes": 2800000000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
+              "sha256": "10d0d026c7cad03d9a05a90ce455b74f946460413c92a784c79e2da929955a11",
+              "size_bytes": 2685304832
+            }
+          }
         }
       }
     },
@@ -204,6 +231,40 @@
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-0.2.1-beta-pear-arch-refind.iso",
               "sha256": "",
               "size_bytes": 4187593113
+            }
+          }
+        }
+      }
+    },
+    "preview": {
+      "id": "preview",
+      "name": "Preview",
+      "latest_version": "2.0",
+      "versions": {
+        "2.0": {
+          "branch": "stable",
+          "arch": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-arch-grub-2.0-preview.iso",
+              "sha256": "",
+              "size_bytes": 3145728000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
+              "sha256": "9faa7894933fe7128278d4c6dea041635e900bd37c7d632ad678b1f9f945045f",
+              "size_bytes": 1396899840
+            }
+          },
+          "debian": {
+            "grub": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-2.0-preview-debian-grub-2.0-preview.iso",
+              "sha256": "",
+              "size_bytes": 2800000000
+            },
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
+              "sha256": "10d0d026c7cad03d9a05a90ce455b74f946460413c92a784c79e2da929955a11",
+              "size_bytes": 2685304832
             }
           }
         }
