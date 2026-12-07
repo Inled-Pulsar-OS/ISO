@@ -70,7 +70,7 @@ jobs:
     needs: notify-start
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - name: 'debian-refind-minimal'
