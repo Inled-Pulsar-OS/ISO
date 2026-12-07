@@ -179,15 +179,15 @@
           "arch": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
-              "sha256": "5a9b22cd5b1486e1171c6bdaa285c4465647d38853003effa3024e5b223f7fb9",
-              "size_bytes": 3355443200
+              "sha256": "f02d44cac96f7038aa23a09c815c7f66dae8da3d89c874e3d7a24302237278d1",
+              "size_bytes": 3359047680
             }
           },
           "debian": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
-              "sha256": "6819f2045f2e4647b4f9fb1aaa7f2b686a0b07231a853a9298feedda6db60831",
-              "size_bytes": 2679111680
+              "sha256": "47e80bb82c590cfeb1f370e14c310ab39f9a7522b2d02cf7ea7490033d39ecf1",
+              "size_bytes": 2687942656
             }
           }
         }
@@ -236,15 +236,15 @@
           "arch": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
-              "sha256": "5a9b22cd5b1486e1171c6bdaa285c4465647d38853003effa3024e5b223f7fb9",
-              "size_bytes": 3355443200
+              "sha256": "f02d44cac96f7038aa23a09c815c7f66dae8da3d89c874e3d7a24302237278d1",
+              "size_bytes": 3359047680
             }
           },
           "debian": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
-              "sha256": "6819f2045f2e4647b4f9fb1aaa7f2b686a0b07231a853a9298feedda6db60831",
-              "size_bytes": 2679111680
+              "sha256": "47e80bb82c590cfeb1f370e14c310ab39f9a7522b2d02cf7ea7490033d39ecf1",
+              "size_bytes": 2687942656
             }
           }
         }
