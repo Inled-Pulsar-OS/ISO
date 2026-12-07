@@ -2989,7 +2989,14 @@ if [ "$DISTRO" = "arch" ]; then
             echo "⚠️ Warning: Could not mount Btrfs loopback image; skipping btrfs stream (unsquashfs fallback remains)."
             $SUDO umount -l "$BTRFS_STAGE_MNT" 2>/dev/null || true
             $SUDO rm -rf "$BTRFS_STAGE_IMG" "$BTRFS_STAGE_MNT" "$BTRFS_STREAM_OUT"
+            if [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
+                echo "❌ Error: LIGHTWEIGHT_LIVE=true requires rootfs.btrfs.zst, but Btrfs loopback failed!"
+                exit 1
+            fi
         fi
+    elif [ "${LIGHTWEIGHT_LIVE:-false}" = "true" ]; then
+        echo "❌ Error: LIGHTWEIGHT_LIVE=true requires btrfs-progs (btrfs, mkfs.btrfs) and zstd on the build host!"
+        exit 1
     fi
 
 # 2. Copy Kernel and Initrd to ISO staging / Copiar Kernel e Initrd al directorio de la ISO

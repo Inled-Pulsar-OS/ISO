@@ -137,15 +137,16 @@ def generate_manifest(args):
     # Build the node for the current (edition, version)
     def build_version_node():
         node = {"branch": branch}
-        for base in ALL_BASES:
-            node[base] = {}
-            for boot in ALL_BOOTLOADERS:
-                node[base][boot] = {
-                    "iso": f"{base_url}/pulsaros-{full_tag}-{base}-{boot}-{full_tag}.iso",
-                    "squashfs": f"{base_url}/pulsaros-{full_tag}-{base}-{boot}-{full_tag}.squashfs",
-                    "sha256": "",
-                    "size_bytes": 3145728000 if base == "arch" else 2800000000
-                }
+        if not args.dist_dir:
+            for base in ALL_BASES:
+                node[base] = {}
+                for boot in ALL_BOOTLOADERS:
+                    node[base][boot] = {
+                        "iso": f"{base_url}/pulsaros-{full_tag}-{base}-{boot}-{full_tag}.iso",
+                        "squashfs": f"{base_url}/pulsaros-{full_tag}-{base}-{boot}-{full_tag}.squashfs",
+                        "sha256": "",
+                        "size_bytes": 3145728000 if base == "arch" else 2800000000
+                    }
         return node
 
     # Merge a version node into releases editions
@@ -167,18 +168,20 @@ def generate_manifest(args):
     isos_ed.setdefault("versions", {})
     iso_node = isos_ed["versions"].setdefault(ver, {})
     iso_node.setdefault("branch", branch)
-    for base in ALL_BASES:
-        iso_node.setdefault(base, {})
-        for boot in ALL_BOOTLOADERS:
-            rel_item = rel_ed["versions"][ver][base][boot]
-            iso_node[base].setdefault(boot, {
-                "iso": rel_item["iso"],
-                "sha256": rel_item.get("sha256", ""),
-                "size_bytes": rel_item.get("size_bytes", 4800000000 if base == "arch" else 4500000000)
-            })
+    if not args.dist_dir:
+        for base in ALL_BASES:
+            iso_node.setdefault(base, {})
+            for boot in ALL_BOOTLOADERS:
+                rel_item = rel_ed["versions"][ver][base][boot]
+                iso_node[base].setdefault(boot, {
+                    "iso": rel_item["iso"],
+                    "sha256": rel_item.get("sha256", ""),
+                    "size_bytes": rel_item.get("size_bytes", 4800000000 if base == "arch" else 4500000000)
+                })
 
     # 2. Scan dist-dir artifacts to populate exact sizes and SHA-256 sums
     scanned_hashes = {}
+    scanned_pairs = set()
     if args.dist_dir and os.path.exists(args.dist_dir):
         print(f"Scanning build artifacts in dist directory: {args.dist_dir}")
         for entry in os.scandir(args.dist_dir):
@@ -197,9 +200,12 @@ def generate_manifest(args):
             fsize = get_file_size(entry.path)
             fhash = sha256_file(entry.path)
             scanned_hashes[entry.name] = fhash
+            scanned_pairs.add((detected_base, detected_boot))
 
-            rel_item = rel_ed["versions"][ver][detected_base][detected_boot]
-            iso_item = iso_node[detected_base][detected_boot]
+            rel_base = rel_ed["versions"][ver].setdefault(detected_base, {})
+            rel_item = rel_base.setdefault(detected_boot, {})
+            iso_base = iso_node.setdefault(detected_base, {})
+            iso_item = iso_base.setdefault(detected_boot, {})
 
             if fname.endswith(".squashfs"):
                 rel_item["squashfs"] = f"{base_url}/{entry.name}"
@@ -212,6 +218,17 @@ def generate_manifest(args):
                 iso_item["sha256"] = fhash
                 iso_item["size_bytes"] = fsize
                 print(f"  [ISO] {detected_base}/{detected_boot}: {entry.name} ({format_size(fsize)})")
+
+        # Remove unbuilt placeholder entries (e.g. grub when only refind was built)
+        if scanned_pairs:
+            for base in list(ALL_BASES):
+                for target_node in (rel_ed["versions"][ver], iso_node):
+                    if base in target_node and isinstance(target_node[base], dict):
+                        for boot in list(target_node[base].keys()):
+                            if (base, boot) not in scanned_pairs and not target_node[base][boot].get("sha256"):
+                                del target_node[base][boot]
+                        if not target_node[base]:
+                            del target_node[base]
 
     # 3. Set latest edition / latest version
     if args.set_latest or not releases_data.get("latest_edition"):
