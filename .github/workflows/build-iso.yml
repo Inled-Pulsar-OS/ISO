@@ -113,6 +113,7 @@ jobs:
             psmisc \
             btrfs-progs \
             zstd \
+            python3-pil \
             debian-archive-keyring
           sudo ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch ${{ github.event.inputs.branch }} --version "${{ github.event.inputs.version }}"
 
@@ -128,7 +129,7 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -c '
-              pacman -Syu --noconfirm --needed archiso grub dosfstools mtools xorriso squashfs-tools btrfs-progs zstd git binutils unzip bc imagemagick psmisc
+              pacman -Syu --noconfirm --needed archiso grub dosfstools mtools xorriso squashfs-tools btrfs-progs zstd python-pillow git binutils unzip bc imagemagick psmisc
               ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch ${{ github.event.inputs.branch }} --version "${{ github.event.inputs.version }}"
             '
 

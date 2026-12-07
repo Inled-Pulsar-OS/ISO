@@ -3619,7 +3619,7 @@ default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 include themes/rEFInd-Regular-Dark/theme.conf
 
-menuentry "Install PulsarOS — Click here to open the installer" {
+menuentry "Install PulsarOS - Click here to open the installer" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_toram.png
     loader $LIVE_LOADER
@@ -3627,14 +3627,14 @@ menuentry "Install PulsarOS — Click here to open the installer" {
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Debug Mode — Verbose boot logs (No splash)" {
+menuentry "Debug Mode - Verbose boot logs (No splash)" {
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_pulsaros_debug.png
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Recovery — Emergency repair & tools" {
+menuentry "Recovery - Emergency repair & tools" {
     graphics on
     icon /EFI/BOOT/themes/rEFInd-Regular-Dark/icons/os_recovery.png
     loader /EFI/BOOT/vmlinuz-recovery
@@ -3655,20 +3655,20 @@ dont_scan_files *
 default_selection "Install PulsarOS,1"
 hideui singleuser,hints
 
-menuentry "Install PulsarOS — Click here to open the installer" {
+menuentry "Install PulsarOS - Click here to open the installer" {
     graphics on
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_RAM_OPTS --"
 }
 
-menuentry "Debug Mode — Verbose boot logs (No splash)" {
+menuentry "Debug Mode - Verbose boot logs (No splash)" {
     loader $LIVE_LOADER
     initrd $LIVE_INITRD
     options "$LIVE_DBG_OPTS --"
 }
 
-menuentry "Recovery — Emergency repair & tools" {
+menuentry "Recovery - Emergency repair & tools" {
     graphics on
     loader /EFI/BOOT/vmlinuz-recovery
     initrd /EFI/BOOT/initramfs-recovery.img
@@ -3713,9 +3713,12 @@ from PIL import Image, ImageDraw, ImageFont
 img_path = '$REFIND_THEME_DIR_TMP/icons/os_pulsaros_toram.png'
 label = 'Install PulsarOS'
 font_paths = [
+    '$ROOTFS_TARGET/usr/share/fonts/truetype/tahoe-sddm/SFUIText-Semibold.otf',
     '/usr/share/fonts/truetype/tahoe-sddm/SFUIText-Semibold.otf',
     '/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf',
     '/usr/share/fonts/gnu-free/FreeSansBold.otf',
+    '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
 ]
 font_path = next((p for p in font_paths if os.path.exists(p)), None)
 font = ImageFont.truetype(font_path, 13) if font_path else ImageFont.load_default()
@@ -3732,7 +3735,7 @@ for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1), (0, 2), (1, 1), (-1, 1)]:
     draw.text((tx + dx, ty + dy), label, font=font, fill=(0, 0, 0, 230))
 draw.text((tx, ty), label, font=font, fill=(245, 245, 247, 255))
 canvas.save(img_path, 'PNG')
-" 2>/dev/null || true
+" || echo "⚠️ Warning: PIL failed to render Install PulsarOS label on os_pulsaros_toram.png"
     fi
 
     # Ensure theme is permanently available in rootfs and live ISO staging
