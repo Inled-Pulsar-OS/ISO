@@ -1,5 +1,5 @@
 {
-  "latest_edition": "bittenfruit",
+  "latest_edition": "preview",
   "mirrors": [
     {
       "id": "auto",
@@ -10,7 +10,7 @@
     "bittenfruit": {
       "id": "bittenfruit",
       "name": "Bittenfruit",
-      "latest_version": "0.3-beta",
+      "latest_version": "2.0-preview",
       "versions": {
         "1.0": {
           "arch": {
@@ -169,15 +169,15 @@
           "arch": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
-              "sha256": "a1d6241d9fa7d714c730869146a0ccf3367b6a244dea08fe4a14d4ffc8ae56a2",
-              "size_bytes": 3362340864
+              "sha256": "089de8308d41fac4272ab34c8f85c26141550d88c8adf6785d6e289376c04ef5",
+              "size_bytes": 3392471040
             }
           },
           "debian": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
-              "sha256": "227415337e8d3e58f5a6be9bad4baeedacc54ca68000f0c7d81a7d0d0b4a7040",
-              "size_bytes": 2687942656
+              "sha256": "77394448232d6c010ae2c04c09d8741bc9a507787f87da3faacb888bb63c1f5e",
+              "size_bytes": 2690580480
             }
           }
         },
@@ -243,15 +243,15 @@
           "arch": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
-              "sha256": "a1d6241d9fa7d714c730869146a0ccf3367b6a244dea08fe4a14d4ffc8ae56a2",
-              "size_bytes": 3362340864
+              "sha256": "089de8308d41fac4272ab34c8f85c26141550d88c8adf6785d6e289376c04ef5",
+              "size_bytes": 3392471040
             }
           },
           "debian": {
             "refind": {
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
-              "sha256": "227415337e8d3e58f5a6be9bad4baeedacc54ca68000f0c7d81a7d0d0b4a7040",
-              "size_bytes": 2687942656
+              "sha256": "77394448232d6c010ae2c04c09d8741bc9a507787f87da3faacb888bb63c1f5e",
+              "size_bytes": 2690580480
             }
           }
         }

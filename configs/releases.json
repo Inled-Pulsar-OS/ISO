@@ -1,5 +1,5 @@
 {
-  "latest_edition": "bittenfruit",
+  "latest_edition": "preview",
   "mirrors": [
     {
       "id": "auto",
@@ -10,7 +10,7 @@
     "bittenfruit": {
       "id": "bittenfruit",
       "name": "Bittenfruit",
-      "latest_version": "0.3-beta",
+      "latest_version": "2.0-preview",
       "versions": {
         "1.0": {
           "arch": {
