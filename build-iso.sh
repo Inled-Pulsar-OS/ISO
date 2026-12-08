@@ -1541,6 +1541,8 @@ $pkg_name"
                 pulsar-pear-sound-theme \
                 pulsaros-boot-icons \
                 gnome-macos-remap-wayland \
+                pulsaros-cloud \
+                pulsar-dmg-viewer \
                 pulsaros-whatsnew \
                 gparted \
                 qt6-multimedia \
@@ -1884,6 +1886,8 @@ EOF
                 pulsar-pear-sound-theme \
                 pulsaros-boot-icons \
                 gnome-macos-remap-wayland \
+                pulsaros-cloud \
+                pulsar-dmg-viewer \
                 pulsaros-whatsnew
 
             apt-get install -y --allow-downgrades appinstall seafari gparted driverman 2>/dev/null || true
@@ -2440,8 +2444,62 @@ EOF
         if [ -f /etc/grub.d/05_debian_theme ]; then
             chmod 644 /etc/grub.d/05_debian_theme || true
         fi
+        # Ensure pulsarui SDK is importable by Debian's default system python3 (/usr/lib/python3/dist-packages)
+        if [ -d /usr/lib/pulsar-ui/sdk/pulsarui ]; then
+            mkdir -p /usr/lib/python3/dist-packages
+            ln -sfn /usr/lib/pulsar-ui/sdk/pulsarui /usr/lib/python3/dist-packages/pulsarui
+        fi
     "
 fi
+
+# Ensure Live OS reboots and powers off cleanly without hanging on media-eject prompts or Plymouth VT/DRM lock
+$SUDO mkdir -p "$ROOTFS_TARGET/etc/live" "$ROOTFS_TARGET/etc/default" \
+    "$ROOTFS_TARGET/etc/systemd/system/plymouth-reboot.service.d" \
+    "$ROOTFS_TARGET/etc/systemd/system/plymouth-poweroff.service.d" \
+    "$ROOTFS_TARGET/etc/systemd/system/plymouth-halt.service.d" \
+    "$ROOTFS_TARGET/etc/systemd/system/reboot.target.d" \
+    "$ROOTFS_TARGET/etc/systemd/system/poweroff.target.d"
+$SUDO bash -c "cat << 'LIVECONF' > '$ROOTFS_TARGET/etc/live/boot.conf'
+LIVE_NOPROMPT=yes
+LIVECONF"
+$SUDO bash -c "cat << 'LIVETOOLS' > '$ROOTFS_TARGET/etc/default/live-tools'
+OPTIONS=\"--noprompt\"
+LIVETOOLS"
+$SUDO rm -f "$ROOTFS_TARGET/lib/systemd/system-shutdown/live-tools.shutdown" \
+    "$ROOTFS_TARGET/usr/lib/systemd/system-shutdown/live-tools.shutdown" 2>/dev/null || true
+
+for _ply_drop in plymouth-reboot.service.d plymouth-poweroff.service.d plymouth-halt.service.d; do
+    $SUDO bash -c "cat << 'PLYLIVE' > '$ROOTFS_TARGET/etc/systemd/system/$_ply_drop/live-skip.conf'
+[Unit]
+ConditionPathExists=!/run/live/medium
+ConditionPathExists=!/run/archiso/bootmnt
+PLYLIVE"
+done
+
+$SUDO bash -c "cat << 'FASTREB' > '$ROOTFS_TARGET/etc/systemd/system/reboot.target.d/live-fast-reboot.conf'
+[Unit]
+ConditionPathExists=/run/live/medium
+JobTimeoutSec=12s
+JobTimeoutAction=reboot-force
+FASTREB"
+$SUDO bash -c "cat << 'FASTPWR' > '$ROOTFS_TARGET/etc/systemd/system/poweroff.target.d/live-fast-poweroff.conf'
+[Unit]
+ConditionPathExists=/run/live/medium
+JobTimeoutSec=12s
+JobTimeoutAction=poweroff-force
+FASTPWR"
+$SUDO bash -c "cat << 'FASTREBA' > '$ROOTFS_TARGET/etc/systemd/system/reboot.target.d/archiso-fast-reboot.conf'
+[Unit]
+ConditionPathExists=/run/archiso/bootmnt
+JobTimeoutSec=12s
+JobTimeoutAction=reboot-force
+FASTREBA"
+$SUDO bash -c "cat << 'FASTPWRA' > '$ROOTFS_TARGET/etc/systemd/system/poweroff.target.d/archiso-fast-poweroff.conf'
+[Unit]
+ConditionPathExists=/run/archiso/bootmnt
+JobTimeoutSec=12s
+JobTimeoutAction=poweroff-force
+FASTPWRA"
 
 echo "✨ Chroot rootfs listo y estructurado correctamente en: $ROOTFS_TARGET"
 
