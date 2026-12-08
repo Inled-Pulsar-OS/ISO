@@ -1,5 +1,5 @@
 {
-  "latest_edition": "preview",
+  "latest_edition": "bittenfruit",
   "mirrors": [
     {
       "id": "auto",
@@ -10,7 +10,7 @@
     "bittenfruit": {
       "id": "bittenfruit",
       "name": "Bittenfruit",
-      "latest_version": "2.0-preview",
+      "latest_version": "0.3-beta",
       "versions": {
         "1.0": {
           "arch": {
@@ -68,27 +68,17 @@
         },
         "0.3-beta": {
           "arch": {
-            "grub": {
-              "iso": "https://archive.org/download/pulsaros-os-isos/pulsaros-0.3-beta-bittenfruit-arch-grub-0.3-beta-bittenfruit.iso",
-              "sha256": "",
-              "size_bytes": 5476083302
-            },
             "refind": {
-              "iso": "https://archive.org/download/pulsaros-os-isos/pulsaros-0.3-beta-bittenfruit-arch-refind-0.3-beta-bittenfruit.iso",
-              "sha256": "",
-              "size_bytes": 6227702579
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-0.3-beta-bittenfruit.iso",
+              "sha256": "a1d0cc180a9108d517aba0c190d96a948b369809e4e91e4eb78aa97a9a7aa5e7",
+              "size_bytes": 3392471040
             }
           },
           "debian": {
-            "grub": {
-              "iso": "https://archive.org/download/pulsaros-os-isos/pulsaros-0.3-beta-bittenfruit-debian-grub-0.3-beta-bittenfruit.iso",
-              "sha256": "",
-              "size_bytes": 4080218931
-            },
             "refind": {
-              "iso": "https://archive.org/download/pulsaros-os-isos/pulsaros-0.3-beta-bittenfruit-debian-refind-0.3-beta-bittenfruit.iso",
-              "sha256": "",
-              "size_bytes": 4724464025
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-0.3-beta-bittenfruit.iso",
+              "sha256": "2d1cbdedec7d8fe398fb9d6179cb8b168e710b562ec443f3fb77e911563d862f",
+              "size_bytes": 2690580480
             }
           },
           "branch": "unstable"
@@ -188,6 +178,23 @@
               "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso",
               "sha256": "227415337e8d3e58f5a6be9bad4baeedacc54ca68000f0c7d81a7d0d0b4a7040",
               "size_bytes": 2687942656
+            }
+          }
+        },
+        "0.3-beta-bittenfruit": {
+          "branch": "stable",
+          "debian": {
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-0.3-beta-bittenfruit.iso",
+              "sha256": "2d1cbdedec7d8fe398fb9d6179cb8b168e710b562ec443f3fb77e911563d862f",
+              "size_bytes": 2690580480
+            }
+          },
+          "arch": {
+            "refind": {
+              "iso": "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-0.3-beta-bittenfruit.iso",
+              "sha256": "a1d0cc180a9108d517aba0c190d96a948b369809e4e91e4eb78aa97a9a7aa5e7",
+              "size_bytes": 3392471040
             }
           }
         }
