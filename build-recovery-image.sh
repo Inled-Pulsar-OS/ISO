@@ -388,6 +388,37 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
     fi
 fi
 
+# Always ensure Recovery / Live background wallpapers exist (works both locally and in CI)
+$SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds" "$ROOTFS_REC/usr/share/pulsaros-recovery"
+if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" ]; then
+    if [ -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" ]; then
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png"
+    elif [ -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" ]; then
+        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png"
+    else
+        echo "🌐 Downloading pulsar-os-tahoe.png wallpaper for Recovery/Live..."
+        $SUDO curl -fsSL "https://raw.githubusercontent.com/Inled-Pulsar-OS/PKG/main/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -o "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" || true
+    fi
+fi
+if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
+    if [ -f "/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
+        $SUDO cp -f "/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png"
+    elif [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" ]; then
+        echo "🎨 Generating blurred Tahoe wallpaper for Recovery/Live..."
+        $SUDO python3 -c "
+from PIL import Image, ImageFilter
+im = Image.open('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png').convert('RGB')
+im.filter(ImageFilter.GaussianBlur(radius=32)).save('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png', 'PNG')
+" 2>/dev/null || \
+        $SUDO magick "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || \
+        $SUDO convert "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || \
+        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png"
+    fi
+fi
+if [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
+    $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" "$ROOTFS_REC/usr/share/pulsaros-recovery/wallpaper.png"
+fi
+
 if [ -f "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant" ]; then
     $SUDO chmod +x "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant"
 fi
