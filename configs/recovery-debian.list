@@ -73,6 +73,7 @@ linux-headers-amd64
 
 # Time Machine (Btrfs + Restic) Backup & Recovery
 restic
+kexec-tools
 
 # Minimal X11 & Openbox (Pulsar OS RecoveryAssistant desktop shell)
 xserver-xorg-core

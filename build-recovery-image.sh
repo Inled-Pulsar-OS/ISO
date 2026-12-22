@@ -110,6 +110,8 @@ rec_hash_inputs() {
             "$PULSAR_ROOT/PKG/pulsaros-recovery/usr" \
             "$PULSAR_ROOT/PKG/pulsaros-recovery/rust-recovery" \
             "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr" \
+            "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr" \
+            "$PULSAR_ROOT/PKG/pulsaros-snapshots/etc" \
             "$PULSAR_ROOT/PKG/pulsaros-flydrop/usr" \
             "$PULSAR_ROOT/PKG/pulsar-boot-icons"; do
             if [ -f "$p" ]; then
@@ -329,6 +331,7 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     apt-get update
     apt-get install -y --no-install-recommends \
         pulsaros-recovery \
+        pulsaros-snapshots \
         pulsaros-timemachine \
         pulsaros-flydrop \
         pulsaros-boot-icons \
@@ -361,6 +364,14 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
     $SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds"
     $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" 2>/dev/null || true
     $SUDO cp -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || true
+    if [ -d "$PULSAR_ROOT/PKG/pulsaros-snapshots" ]; then
+        echo "📂 Overriding with local pulsaros-snapshots package files..."
+        $SUDO mkdir -p "$ROOTFS_REC/usr/bin" "$ROOTFS_REC/etc/pulsaros" "$ROOTFS_REC/usr/share/polkit-1/actions" "$ROOTFS_REC/usr/share/pulsaros-snapshots"
+        $SUDO install -m 755 "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr/bin/pulsaros-snapshot" "$ROOTFS_REC/usr/bin/pulsaros-snapshot"
+        [ -f "$ROOTFS_REC/etc/pulsaros/snapshots.conf" ] || $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-snapshots/etc/pulsaros/snapshots.conf" "$ROOTFS_REC/etc/pulsaros/snapshots.conf"
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr/share/polkit-1/actions/org.pulsaros.snapshots.policy" "$ROOTFS_REC/usr/share/polkit-1/actions/" 2>/dev/null || true
+        $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr/share/pulsaros-snapshots/." "$ROOTFS_REC/usr/share/pulsaros-snapshots/" 2>/dev/null || true
+    fi
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-timemachine" ]; then
         echo "📂 Overriding with local Time Machine package files..."
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
@@ -421,6 +432,13 @@ fi
 
 if [ -f "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant" ]; then
     $SUDO chmod +x "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant"
+fi
+
+# The recovery assistant's "System Snapshots" screen runs `pulsaros-snapshot`: fail
+# the build instead of shipping a recovery that shows "pulsaros-snapshot: not found".
+if [ ! -x "$ROOTFS_REC/usr/bin/pulsaros-snapshot" ]; then
+    echo "❌ Error: pulsaros-snapshot is missing from the recovery rootfs (package pulsaros-snapshots not installed and no local copy found)."
+    exit 1
 fi
 
 # Configure user 'live' and permissions
