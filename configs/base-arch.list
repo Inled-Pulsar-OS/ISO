@@ -99,6 +99,9 @@ gvfs-gphoto2
 # Utilidades de Sistema
 e2fsprogs
 dosfstools
+gptfdisk
+parted
+rsync
 xfsprogs
 ntfs-3g
 gparted

@@ -128,6 +128,9 @@ gvfs-backends
 # Utilidades de Sistema
 e2fsprogs
 dosfstools
+gdisk
+parted
+rsync
 xfsprogs
 ntfs-3g
 hfsprogs

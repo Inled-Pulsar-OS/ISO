@@ -104,6 +104,9 @@ nano
 # ── System Utilities (lightweight) ───────────────────────────────────────────
 e2fsprogs
 dosfstools
+gptfdisk
+parted
+rsync
 ntfs-3g
 htop
 zstd

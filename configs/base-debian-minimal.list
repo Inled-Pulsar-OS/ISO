@@ -152,6 +152,9 @@ rfkill
 # ── System Utilities (lightweight) ───────────────────────────────────────────
 e2fsprogs
 dosfstools
+gdisk
+parted
+rsync
 xfsprogs
 ntfs-3g
 htop
