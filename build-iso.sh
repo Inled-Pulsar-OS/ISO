@@ -1314,7 +1314,22 @@ $pkg_name"
 
         $SUDO mkdir -p "$ROOTFS_TARGET/tmp/packages"
         $SUDO cp "$LOCAL_PKGS_DIR"/*.pkg.tar.zst "$ROOTFS_TARGET/tmp/packages/"
-        
+
+        # pulsar-windows is built outside PKG/ (Electron, own repo). Pre-install it in the
+        # image like every other app: the installer only unsquashes the rootfs, so having it
+        # here costs no install-time work (no download, no pacman run on the target disk).
+        PW_PKG=""
+        for pw_dist in "$ISO_DIR/../pulsar-windows/dist" "/home/jaime/Documentos/pulsar/pulsar-windows/dist"; do
+            PW_PKG="$(ls -t "$pw_dist"/pulsar-windows-*.pkg.tar.zst 2>/dev/null | head -n1)"
+            [ -n "$PW_PKG" ] && break
+        done
+        if [ -n "$PW_PKG" ]; then
+            echo "📦 Including pulsar-windows in the image: $PW_PKG"
+            $SUDO cp "$PW_PKG" "$ROOTFS_TARGET/tmp/packages/"
+        else
+            echo "⚠️ pulsar-windows package not found in pulsar-windows/dist: the ISO will ship without it."
+        fi
+
         # Clean up packages that are not needed or cause dependency issues inside the chroot
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/autokey-qt-*.pkg.tar.zst
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/*-debug-*.pkg.tar.zst
@@ -1338,9 +1353,6 @@ $pkg_name"
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/winboat-bin-*.pkg.tar.zst
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/droidtux-*.pkg.tar.zst
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-update-*.pkg.tar.zst
-        if ! $BIG_ISO; then
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsar-windows-*.pkg.tar.zst
-        fi
 
         if [ "$BOOTLOADER" = "grub" ]; then
             $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-refind-*.pkg.tar.zst
@@ -1525,7 +1537,7 @@ $pkg_name"
                 pulsaros-circle-to-search \
                 pulsaros-global-menu \
                 pulsaros-spotlight-launcher \
-                pulsaros-notchnux \
+                pulsaros-isle \
                 pulsaros-sddm \
                 pulsaros-plymouth \
                 pulsaros-$BOOTLOADER \
@@ -2698,7 +2710,6 @@ unmount_tree "$ROOTFS_TARGET"
                  "$ROOTFS_TARGET/usr/share/applications/install-macos.desktop" \
                  "$ROOTFS_TARGET/usr/share/applications/pulsaros-biometrics.desktop" \
                  "$ROOTFS_TARGET/usr/share/applications/pulsaros-presence-debug.desktop" \
-                 "$ROOTFS_TARGET/usr/share/applications/pulsaros-timemachine.desktop" \
                  "$ROOTFS_TARGET/usr/share/applications/pulsaros-vpn.desktop" \
                  "$ROOTFS_TARGET/usr/share/applications/pulsaros-firewall.desktop" \
                  "$ROOTFS_TARGET/usr/share/applications/gaze.desktop" 2>/dev/null || true
