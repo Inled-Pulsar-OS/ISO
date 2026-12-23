@@ -1741,9 +1741,7 @@ EOF
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/winboat*.deb
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/droidtux*.deb
         $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/pulsaros-update_*.deb
-        if ! $BIG_ISO; then
-            $SUDO rm -f "$ROOTFS_TARGET/opt/pulsar-pkgs"/pulsar-windows*.deb
-        fi
+        # pulsar-windows is part of every edition (also minimal), like on the Arch ISO.
 
         $SUDO mkdir -p "$ROOTFS_TARGET/tmp/packages"
         $SUDO cp "$LOCAL_DEBS_DIR"/*.deb "$ROOTFS_TARGET/tmp/packages/"
@@ -1760,9 +1758,6 @@ EOF
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/winboat*.deb
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/droidtux*.deb
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-update_*.deb
-        if ! $BIG_ISO; then
-            $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsar-windows*.deb
-        fi
         if [ "$BOOTLOADER" = "grub" ]; then
             $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/pulsaros-refind_*.deb
         else

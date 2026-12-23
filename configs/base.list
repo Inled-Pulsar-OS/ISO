@@ -186,3 +186,17 @@ intel-media-va-driver-non-free
 # Btrfs Filesystem Support
 btrfs-progs
 
+
+# Parity with the Arch edition (tools used by Pulsar apps: Circle to Search OCR, video/live wallpaper, scripts)
+fastfetch
+pv
+poppler-utils
+python3-pil
+tesseract-ocr
+tesseract-ocr-eng
+tesseract-ocr-spa
+yt-dlp
+vlc
+libwnck-3-0
+pkexec
+pipewire
