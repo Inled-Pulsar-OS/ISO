@@ -362,8 +362,8 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-recovery/usr/share/pulsaros-recovery/." "$ROOTFS_REC/usr/share/pulsaros-recovery/" 2>/dev/null || true
     fi
     $SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds"
-    $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" 2>/dev/null || true
-    $SUDO cp -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || true
+    $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" 2>/dev/null || true
+    $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" 2>/dev/null || true
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-snapshots" ]; then
         echo "📂 Overriding with local pulsaros-snapshots package files..."
         $SUDO mkdir -p "$ROOTFS_REC/usr/bin" "$ROOTFS_REC/etc/pulsaros" "$ROOTFS_REC/usr/share/polkit-1/actions" "$ROOTFS_REC/usr/share/pulsaros-snapshots"
@@ -407,33 +407,33 @@ fi
 
 # Always ensure Recovery / Live background wallpapers exist (works both locally and in CI)
 $SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds" "$ROOTFS_REC/usr/share/pulsaros-recovery"
-if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" ]; then
-    if [ -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" ]; then
-        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png"
+if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
+    if [ -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"
     elif [ -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" ]; then
-        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png"
+        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"
     else
-        echo "🌐 Downloading pulsar-os-tahoe.png wallpaper for Recovery/Live..."
-        $SUDO curl -fsSL "https://raw.githubusercontent.com/Inled-Pulsar-OS/PKG/main/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -o "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" || true
+        echo "🌐 Downloading pulsar-os-default.jpeg wallpaper for Recovery/Live..."
+        $SUDO curl -fsSL "https://raw.githubusercontent.com/InledLabs/pulsaros-wallpapers/refs/heads/main/01-27gatepulsar.jpeg" -o "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" || true
     fi
 fi
-if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
-    if [ -f "/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
-        $SUDO cp -f "/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png"
-    elif [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" ]; then
+if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
+    if [ -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
+        $SUDO cp -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg"
+    elif [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
         echo "🎨 Generating blurred Tahoe wallpaper for Recovery/Live..."
         $SUDO python3 -c "
 from PIL import Image, ImageFilter
-im = Image.open('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png').convert('RGB')
-im.filter(ImageFilter.GaussianBlur(radius=32)).save('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png', 'PNG')
+im = Image.open('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg').convert('RGB')
+im.filter(ImageFilter.GaussianBlur(radius=32)).save('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg', 'JPEG')
 " 2>/dev/null || \
-        $SUDO magick "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || \
-        $SUDO convert "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" 2>/dev/null || \
-        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png"
+        $SUDO magick "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" 2>/dev/null || \
+        $SUDO convert "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" -blur 0x24 "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" 2>/dev/null || \
+        $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg"
     fi
 fi
-if [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" ]; then
-    $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-tahoe-blurred.png" "$ROOTFS_REC/usr/share/pulsaros-recovery/wallpaper.png"
+if [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
+    $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" "$ROOTFS_REC/usr/share/pulsaros-recovery/wallpaper.png"
 fi
 
 if [ -f "$ROOTFS_REC/usr/bin/pulsar-recovery-assistant" ]; then
@@ -642,10 +642,10 @@ if command -v picom >/dev/null 2>&1; then
     picom --config /etc/xdg/picom.conf -b 2>/dev/null || true
 fi
 if command -v feh >/dev/null 2>&1; then
-    if [ -f /usr/share/backgrounds/pulsar-os-tahoe-blurred.png ]; then
-        feh --bg-fill /usr/share/backgrounds/pulsar-os-tahoe-blurred.png 2>/dev/null || true
-    elif [ -f /usr/share/backgrounds/pulsar-os-tahoe.png ]; then
-        feh --bg-fill /usr/share/backgrounds/pulsar-os-tahoe.png 2>/dev/null || true
+    if [ -f /usr/share/backgrounds/pulsar-os-default-blurred.jpeg ]; then
+        feh --bg-fill /usr/share/backgrounds/pulsar-os-default-blurred.jpeg 2>/dev/null || true
+    elif [ -f /usr/share/backgrounds/pulsar-os-default.jpeg ]; then
+        feh --bg-fill /usr/share/backgrounds/pulsar-os-default.jpeg 2>/dev/null || true
     fi
 else
     xsetroot -solid '#1e293b'
