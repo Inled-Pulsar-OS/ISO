@@ -35,6 +35,7 @@ e2fsprogs
 dosfstools
 squashfs-tools
 parted
+gdisk
 efibootmgr
 arch-install-scripts
 grub-efi-amd64-bin

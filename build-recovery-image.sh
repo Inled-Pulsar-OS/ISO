@@ -372,6 +372,12 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr/share/polkit-1/actions/org.pulsaros.snapshots.policy" "$ROOTFS_REC/usr/share/polkit-1/actions/" 2>/dev/null || true
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr/share/pulsaros-snapshots/." "$ROOTFS_REC/usr/share/pulsaros-snapshots/" 2>/dev/null || true
     fi
+    # The live installer (recovery.py) needs these; fail the build instead of shipping an ISO that dies at "No such file: sgdisk".
+    for _bin in sgdisk parted wipefs mkfs.btrfs mkfs.vfat cryptsetup rsync zstd unsquashfs; do
+        if ! $SUDO chroot "$ROOTFS_REC" /bin/sh -c "command -v $_bin" >/dev/null 2>&1; then
+            echo "❌ Recovery image is missing $_bin (needed by the installer). Check configs/recovery-debian.list"; exit 1
+        fi
+    done
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-timemachine" ]; then
         echo "📂 Overriding with local Time Machine package files..."
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
