@@ -32,5 +32,14 @@ Crea el sistema de archivos de ram (init ram fs) de arranque con mkinitcpio, cre
 Empaqueta la ISO: coppia el kernel y el initrd, desmonta el rootfs y lo comprime en un squashfs, que es basicamente un reducto de todo el sistema de archivos, en reduccion Pedro Ximenez :)
 Mete el kernel y el initrd al iso staging, configura los parametros de arranque para cada entry e instala los iconos y empaqueta tanto la grub como el refind previamente configurados.
 
+## El entorno Live del instalador es el Recovery Debian  
+Cuando existen `recovery/filesystem.squashfs`, `vmlinuz-recovery` e `initramfs-recovery.img` en el staging, `build-iso.sh` activa el *Lightweight Live Mode* (busca esa línea en el log): descarta el squashfs de escritorio de ~2,5 GB y la ISO arranca el **Recovery Debian** como entorno Live. El sistema real viaja aparte, en `rootfs.btrfs.zst`.
+
+Consecuencias:
+- **El instalador (`pulsaros-recovery/usr/share/pulsaros-recovery/recovery.py`) se ejecuta dentro del Recovery Debian**, no en el rootfs de Arch/Debian que se instala. Las herramientas que usa (`sgdisk`, `parted`, `wipefs`, `mkfs.btrfs`, `mkfs.vfat`, `cryptsetup`, `rsync`, `zstd`, `unsquashfs`...) tienen que estar en `configs/recovery-debian.list`. Añadirlas a `base-arch*.list` o `base*.list` **no** las pone en el Live.
+- `build-recovery-image.sh` construye ese Recovery sobre una base Debian en caché (`build/base-recovery`). Los paquetes nuevos de `recovery-debian.list` se instalan en la caché sin necesidad de limpiarla.
+- El script aborta si falta alguna herramienta imprescindible del instalador. Si el error de una ISO es `No such file or directory: '<herramienta>'` durante la instalación, el sitio donde añadirla es `recovery-debian.list` (nombre Debian del paquete: `gdisk`, no `gptfdisk`).
+- Las listas `base-*.list` siguen definiendo el sistema que se instala (el contenido de `rootfs.btrfs.zst`).
+
 ---
 Y con esto ya tendríamos una ISO usable de Pulsar OS.
