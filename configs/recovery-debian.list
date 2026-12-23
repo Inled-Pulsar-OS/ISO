@@ -36,6 +36,14 @@ dosfstools
 squashfs-tools
 parted
 gdisk
+psmisc
+pciutils
+usbutils
+os-prober
+git
+iputils-ping
+alsa-utils
+lsof
 efibootmgr
 arch-install-scripts
 grub-efi-amd64-bin
