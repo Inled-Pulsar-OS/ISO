@@ -2681,7 +2681,7 @@ unmount_tree "$ROOTFS_TARGET"
         # Copiar SOLO xml de fondos Pulsar
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/gnome-background-properties/pulsar-backgrounds.xml" "$ROOTFS_TARGET/usr/share/gnome-background-properties/" 2>/dev/null || true
         # Copiar SOLO fondos propios
-        for bg in pulsar-os-tahoe.png pulsaros-golden-gate-background.png pulsaros-golden-gate-bg-oscuro.png; do
+        for bg in pulsar-os-default.jpeg pulsaros-golden-gate-background.png pulsaros-golden-gate-bg-oscuro.png; do
             $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/$bg" "$ROOTFS_TARGET/usr/share/backgrounds/" 2>/dev/null || true
         done
         # Asegurar que NO quede el XML de macOS
@@ -3328,11 +3328,11 @@ if [ "$BOOTLOADER" = "grub" ]; then
     fi
 
     # Ensure clean wallpaper background.jpg without frosted glass box
-    if [ -f "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" ]; then
+    if [ -f "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
         if command -v magick >/dev/null 2>&1; then
-            magick "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
+            magick "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
         elif command -v convert >/dev/null 2>&1; then
-            convert "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
+            convert "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
         fi
     fi
 
@@ -3970,11 +3970,11 @@ canvas.save(img_path, 'PNG')
     fi
 
     # Ensure clean wallpaper background.jpg without frosted glass box
-    if [ -f "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" ]; then
+    if [ -f "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
         if command -v magick >/dev/null 2>&1; then
-            magick "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
+            magick "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
         elif command -v convert >/dev/null 2>&1; then
-            convert "$SCRIPT_DIR/../PKG/pulsaros-sddm/Apple.Tahoe/pulsar-os-tahoe.png" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
+            convert "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
         fi
     fi
 
