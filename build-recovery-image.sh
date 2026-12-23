@@ -374,7 +374,7 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
     fi
     # The live installer (recovery.py) needs these; fail the build instead of shipping an ISO that dies at "No such file: sgdisk".
     for _bin in sgdisk parted wipefs mkfs.btrfs mkfs.vfat cryptsetup rsync zstd unsquashfs; do
-        if ! $SUDO chroot "$ROOTFS_REC" /bin/sh -c "command -v $_bin" >/dev/null 2>&1; then
+        if ! $SUDO chroot "$ROOTFS_REC" /bin/sh -c "PATH=/usr/sbin:/sbin:/usr/bin:/bin; command -v $_bin" >/dev/null 2>&1; then
             echo "❌ Recovery image is missing $_bin (needed by the installer). Check configs/recovery-debian.list"; exit 1
         fi
     done
