@@ -346,6 +346,24 @@ if [ -d "$SCRIPT_DIR/../PKG" ] && [ "$SKIP_PKG" = false ]; then
         fi
     fi
 
+    # appinstall (python, standalone repo) is excluded from package-and-deploy.sh "all": take the newest
+    # .deb built in its own repo. Without it apt would pick the older appinstall of the online repo and
+    # break appinstall-gui's dependency (appinstall >= 22.28) for the whole pulsaros-meta install.
+    if $NEED_DEBIAN_PKGS; then
+        for _ai in "$SCRIPT_DIR/../../appinstall" "$SCRIPT_DIR/../../../appinstall" "${APPINSTALL_SRC:-/nonexistent}"; do
+            if [ -d "$_ai" ]; then
+                _deb=$(ls "$_ai"/appinstall_*_all.deb 2>/dev/null | sort -V | tail -1)
+                if [ -n "$_deb" ]; then
+                    mkdir -p "$SCRIPT_DIR/../PKG/build/packages"
+                    rm -f "$SCRIPT_DIR/../PKG/build/packages"/appinstall_*_all.deb
+                    cp -f "$_deb" "$SCRIPT_DIR/../PKG/build/packages/"
+                    echo "   📦 [Debian] appinstall: $(basename "$_deb")"
+                fi
+                break
+            fi
+        done
+    fi
+
     if $NEED_ARCH_PKGS && [ -f "$SCRIPT_DIR/../PKG/arch/package-and-deploy.sh" ]; then
         echo "   🔨 [Arch] Compilando paquetes .pkg.tar.zst locales..."
         (cd "$SCRIPT_DIR/../PKG/arch" && ./package-and-deploy.sh all $INC_PARAM)
