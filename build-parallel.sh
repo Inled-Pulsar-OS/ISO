@@ -325,6 +325,25 @@ if [ -d "$SCRIPT_DIR/../PKG" ] && [ "$SKIP_PKG" = false ]; then
     if $NEED_DEBIAN_PKGS && [ -f "$SCRIPT_DIR/../PKG/package-and-deploy.sh" ]; then
         echo "   🔨 [Debian] Compilando paquetes .deb locales..."
         (cd "$SCRIPT_DIR/../PKG" && ./package-and-deploy.sh all $INC_PARAM)
+        # package-and-deploy.sh builds natively on this (Arch) host: C++/Rust programs would link
+        # against the host glibc (not present on Debian trixie). Rebuild every natively compiled
+        # package inside a clean Debian chroot, overwriting those .debs (pulsar-uikit first).
+        if [ -x "$SCRIPT_DIR/../PKG/debian-chroot-build.sh" ]; then
+            DEB_NATIVE=()
+            for _d in "$SCRIPT_DIR/../PKG"/*/; do
+                _n=$(basename "$_d")
+                [ "$_n" = nautilus ] && continue
+                if [ -f "$_d/DEBIAN/control" ] && [ -f "$_d/prepare-assets.sh" ] && \
+                   grep -qE '^[^#]*(cmake -S|cmake --build|cargo (build|install)|meson setup|g\+\+ |gcc )' "$_d/prepare-assets.sh"; then
+                    DEB_NATIVE+=("$_n")
+                fi
+            done
+            ORDERED=(pulsar-uikit)
+            for _n in "${DEB_NATIVE[@]}"; do [ "$_n" = pulsar-uikit ] || ORDERED+=("$_n"); done
+            echo "   🐧 [Debian] Recompilando en chroot Debian trixie: ${ORDERED[*]}"
+            (cd "$SCRIPT_DIR/../PKG" && sudo env PULSAR_WELCOME_SKIP_BUILD=1 ./debian-chroot-build.sh "${ORDERED[@]}") \
+                || { echo "❌ Falló la compilación en el chroot Debian"; exit 1; }
+        fi
     fi
 
     if $NEED_ARCH_PKGS && [ -f "$SCRIPT_DIR/../PKG/arch/package-and-deploy.sh" ]; then

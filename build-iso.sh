@@ -1874,7 +1874,7 @@ EOF
                 pulsaros-theme \
                 pulsaros-symbols \
                 pulsaros-gnome \
-                nautilus \
+                finder \
                 system-settings \
                 pulsar-ui \
                 pulsaros-global-menu \

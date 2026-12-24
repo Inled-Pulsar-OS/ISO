@@ -67,8 +67,6 @@ flatpak
 # Extensiones GNOME
 gnome-shell-extensions
 gnome-shell-extension-appindicator
-# Enlace Python de Nautilus: integración de GSConnect (enviar archivos al móvil)
-python3-nautilus
 # Dependencias Fildem HUD
 python3-gi
 python3-dbus
@@ -102,7 +100,6 @@ nano
 vim
 gnome-text-editor
 # Gestión de Archivos y Portales
-nautilus
 localsearch
 tinysparql
 file-roller
