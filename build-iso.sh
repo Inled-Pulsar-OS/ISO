@@ -1441,8 +1441,9 @@ $pkg_name"
                 qt6-multimedia-gstreamer
 
             # Install optional apps if published in repository
-            pacman -S --needed --noconfirm --overwrite '*' \
-                seafari appinstall pulsaros-circle-to-search 2>/dev/null || true
+            # seafari alone: appinstall/circle-to-search are installed from the local build; asking pacman for the
+            # (older) repo copy of appinstall broke the whole transaction and silently dropped seafari from the ISO.
+            pacman -S --needed --noconfirm --overwrite '*' seafari || echo '❌ seafari could not be installed from the [inled] repo'
 
             if ! $BIG_ISO; then
                 # Strip heavy third-party VM runners in minimal mode while keeping full native Pulsar OS suite
@@ -1579,8 +1580,9 @@ $pkg_name"
 
 
             # Install optional apps if published in repository
-            /usr/bin/pacman -S --needed --noconfirm --overwrite '*' \
-                appinstall seafari pulsaros-circle-to-search 2>/dev/null || true
+            # seafari alone (see above): a failing appinstall/circle-to-search request used to drop it silently.
+            /usr/bin/pacman -S --needed --noconfirm --overwrite '*' seafari || echo '❌ seafari could not be installed from the [inled] repo'
+            /usr/bin/pacman -Q seafari >/dev/null 2>&1 || { echo '❌ seafari is missing from the Arch rootfs'; exit 1; }
         "
         echo "✅ Arch packages installed from the Inled repository."
     fi
