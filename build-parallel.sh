@@ -332,7 +332,7 @@ if [ -d "$SCRIPT_DIR/../PKG" ] && [ "$SKIP_PKG" = false ]; then
             DEB_NATIVE=()
             for _d in "$SCRIPT_DIR/../PKG"/*/; do
                 _n=$(basename "$_d")
-                [ "$_n" = nautilus ] && continue
+                case "$_n" in nautilus|pulsaros-control-center|pulsaros-island|dockermigrate) continue;; esac
                 if [ -f "$_d/DEBIAN/control" ] && [ -f "$_d/prepare-assets.sh" ] && \
                    grep -qE '^[^#]*(cmake -S|cmake --build|cargo (build|install)|meson setup|g\+\+ |gcc )' "$_d/prepare-assets.sh"; then
                     DEB_NATIVE+=("$_n")
