@@ -109,7 +109,7 @@ rec_hash_inputs() {
         for p in \
             "$PULSAR_ROOT/PKG/pulsaros-recovery/usr" \
             "$PULSAR_ROOT/PKG/pulsaros-recovery/rust-recovery" \
-            "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr" \
+            "$PULSAR_ROOT/PKG/pulsaros-flashback-machine/usr" \
             "$PULSAR_ROOT/PKG/pulsaros-snapshots/usr" \
             "$PULSAR_ROOT/PKG/pulsaros-snapshots/etc" \
             "$PULSAR_ROOT/PKG/pulsaros-flydrop/usr" \
@@ -324,7 +324,7 @@ Pin-Priority: 990
 INLEDPIN"
 
 # Install Pulsar OS packages from apt.inled.es
-echo "📦 Installing Pulsar OS packages (pulsaros-recovery, pulsaros-timemachine, pulsaros-flydrop, pulsaros-boot-icons, pulsaros-plymouth, pulsaros-theme)..."
+echo "📦 Installing Pulsar OS packages (pulsaros-recovery, pulsaros-flashback-machine, pulsaros-flydrop, pulsaros-boot-icons, pulsaros-plymouth, pulsaros-theme)..."
 $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     export DEBIAN_FRONTEND=noninteractive
     echo 'DPkg::options { \"--force-overwrite\"; };' > /etc/apt/apt.conf.d/99force-overwrite
@@ -332,7 +332,7 @@ $SUDO chroot "$ROOTFS_REC" /bin/bash -c "
     apt-get install -y --no-install-recommends \
         pulsaros-recovery \
         pulsaros-snapshots \
-        pulsaros-timemachine \
+        pulsaros-flashback-machine \
         pulsaros-flydrop \
         pulsaros-boot-icons \
         pulsaros-plymouth \
@@ -378,13 +378,13 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
             echo "❌ Recovery image is missing $_bin (needed by the installer). Check configs/recovery-debian.list"; exit 1
         fi
     done
-    if [ -d "$PULSAR_ROOT/PKG/pulsaros-timemachine" ]; then
+    if [ -d "$PULSAR_ROOT/PKG/pulsaros-flashback-machine" ]; then
         echo "📂 Overriding with local Flashback Machine package files..."
-        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
-        $SUDO mkdir -p "$ROOTFS_REC/usr/share/pulsaros-timemachine" "$ROOTFS_REC/usr/share/applications"
-        $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/share/pulsaros-timemachine/." "$ROOTFS_REC/usr/share/pulsaros-timemachine/" 2>/dev/null || true
-        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/share/applications/pulsaros-timemachine.desktop" "$ROOTFS_REC/usr/share/applications/" 2>/dev/null || true
-        $SUDO chmod +x "$ROOTFS_REC/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/share/pulsaros-timemachine/cli.py" 2>/dev/null || true
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-flashback-machine/usr/bin/pulsaros-flashback-machine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
+        $SUDO mkdir -p "$ROOTFS_REC/usr/share/pulsaros-flashback-machine" "$ROOTFS_REC/usr/share/applications"
+        $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-flashback-machine/usr/share/pulsaros-flashback-machine/." "$ROOTFS_REC/usr/share/pulsaros-flashback-machine/" 2>/dev/null || true
+        $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-flashback-machine/usr/share/applications/pulsaros-flashback-machine.desktop" "$ROOTFS_REC/usr/share/applications/" 2>/dev/null || true
+        $SUDO chmod +x "$ROOTFS_REC/usr/bin/pulsaros-flashback-machine" "$ROOTFS_REC/usr/share/pulsaros-flashback-machine/cli.py" 2>/dev/null || true
     fi
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-flydrop" ]; then
         echo "📂 Installing FlyDrop package files into recovery..."

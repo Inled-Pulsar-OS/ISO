@@ -1401,7 +1401,7 @@ $pkg_name"
             /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng tesseract-data-spa 2>/dev/null || /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng 2>/dev/null || true
 
             # In the live ISO we install the native Pulsar Next apps (system-settings,
-            # finder, system-monitor, video-player, calculator).
+            # pulsar-files, system-monitor, video-player, calculator).
             # Remove conflicting legacy GNOME packages from the base chroot first
             # to prevent unresolvable conflict errors during pacman -U.
             for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension gnome-control-center; do
@@ -1410,9 +1410,9 @@ $pkg_name"
 
             # Pin custom local packages so pacman -Syu doesn't download/replace them with remote/upstream
             if ! grep -q '^IgnorePkg' /etc/pacman.conf; then
-                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly' /etc/pacman.conf
+                sed -i '/^Architecture = auto$/a IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding pulsar-files system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly' /etc/pacman.conf
             else
-                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding finder system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly/' /etc/pacman.conf
+                sed -i 's/^IgnorePkg.*/IgnorePkg = nautilus pulsaros-gnome pulsaros-theme pulsaros-symbols pulsaros-branding pulsar-files system-settings system-monitor video-player calculator appinstall pulsar-ui pulsaros-gtk-jelly/' /etc/pacman.conf
             fi
 
             # Perform a full system upgrade of the base chroot first to prevent rolling-release dependency conflicts
@@ -1507,7 +1507,7 @@ $pkg_name"
             /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng tesseract-data-spa 2>/dev/null || /usr/bin/pacman -S --needed --noconfirm tesseract-data-eng 2>/dev/null || true
 
             # In the live ISO we install the native Pulsar Next apps (system-settings,
-            # finder, system-monitor, video-player, calculator).
+            # pulsar-files, system-monitor, video-player, calculator).
             # Remove conflicting legacy GNOME packages before installing Next apps (system-settings replaces gnome-control-center)
             for conflict_pkg in gnome-calculator gnome-system-monitor totem nautilus python-nautilus libnautilus-extension gnome-control-center; do
                 /usr/bin/pacman -Rdd --noconfirm "\$conflict_pkg" 2>/dev/null || true
@@ -1524,7 +1524,7 @@ $pkg_name"
             # droidtux/macboat/appinstall/seafari come from the [inled] repo via pacman.
             /usr/bin/pacman -Syu --noconfirm --overwrite '*' \
                 $BOOTLOADER_PKGS \
-                finder \
+                pulsar-files \
                 system-settings \
                 system-monitor \
                 video-player \
@@ -1537,7 +1537,7 @@ $pkg_name"
                 pulsaros-gnome \
                 pulsaros-circle-to-search \
                 pulsaros-global-menu \
-                pulsaros-spotlight-launcher \
+                pulsaros-search-hub \
                 pulsaros-isle \
                 pulsaros-sddm \
                 pulsaros-plymouth \
@@ -1567,13 +1567,13 @@ $pkg_name"
 
                 # Ensure extra/heavy packages are stripped from the live ISO chroot
                 /usr/bin/pacman -Rdd --noconfirm pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri scrcpy gnome-tweaks file-roller \
+                    pulsaros-flashback-machine gaze sayri scrcpy gnome-tweaks file-roller \
                     gnome-text-editor gnome-disk-utility gnome-system-monitor droidtux pulsaros-update 2>/dev/null || true
             else
                 echo '🌟 [Pulsar OS Live Big] Instalando suite completa de aplicaciones Arch en el entorno Live...'
                 /usr/bin/pacman -S --needed --noconfirm --overwrite '*' \
                     pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri driverman pulsar-windows gnome-tweaks file-roller \
+                    pulsaros-flashback-machine gaze sayri driverman pulsar-windows gnome-tweaks file-roller \
                     gnome-text-editor gnome-disk-utility gparted gnome-system-monitor 2>/dev/null || true
                 /usr/bin/pacman -Rdd --noconfirm pulsar-store winboat-bin droidtux pulsaros-update 2>/dev/null || true
             fi
@@ -1803,7 +1803,7 @@ EOF
                 fi
             fi
             yes | apt-get install -y --allow-downgrades --no-install-recommends $BOOTLOADER_PKGS
-            # In the live ISO we install the native Pulsar Next apps (finder, system-settings, system-monitor, video-player, calculator)
+            # In the live ISO we install the native Pulsar Next apps (pulsar-files, system-settings, system-monitor, video-player, calculator)
             # Remove conflicting legacy GNOME packages first
             dpkg --purge --force-all gnome-control-center pulsaros-control-center nautilus gnome-system-monitor totem 2>/dev/null || true
             yes | apt-get install -y --allow-downgrades \
@@ -1874,11 +1874,11 @@ EOF
                 pulsaros-theme \
                 pulsaros-symbols \
                 pulsaros-gnome \
-                finder \
+                pulsar-files \
                 system-settings \
                 pulsar-ui \
                 pulsaros-global-menu \
-                pulsaros-spotlight-launcher \
+                pulsaros-search-hub \
                 pulsaros-circle-to-search \
                 pulsaros-sddm \
                 pulsaros-plymouth \
@@ -1905,14 +1905,14 @@ EOF
                 # pulsar-windows, gaze, hidamari, sayri, scrcpy se instalan al instalar el sistema a disco, no en la ISO live
                 echo 'ℹ️ [Pulsar OS Live Debian] Apps pesadas y GNOME utilities se reservan para la instalación a disco.'
                 dpkg --purge --force-all pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine gaze sayri winboat pulsar-windows pulsar-store pulsaros-update \
+                    pulsaros-flashback-machine gaze sayri winboat pulsar-windows pulsar-store pulsaros-update \
                     gnome-tweaks file-roller gnome-text-editor gnome-disk-utility \
                     gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick droidtux 2>/dev/null || true
             else
                 echo '🌟 [Pulsar OS Live Big] Instalando suite completa de aplicaciones Debian en el Live...'
                 apt-get install -y --allow-downgrades --no-install-recommends \
                     pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
-                    pulsaros-timemachine sayri driverman \
+                    pulsaros-flashback-machine sayri driverman \
                     gnome-tweaks file-roller gnome-text-editor gnome-disk-utility gparted \
                     gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick 2>/dev/null || true
                 dpkg --purge --force-all pulsar-store winboat droidtux pulsaros-update 2>/dev/null || true
@@ -2019,8 +2019,8 @@ echo "⚙️ Customizing Search Hub launcher..."
 $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
     set -e
     export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-    if [ -f /usr/share/applications/pulsaros-spotlight.desktop ]; then
-        sed -i 's/^Icon=.*/Icon=view-app-grid/' /usr/share/applications/pulsaros-spotlight.desktop
+    if [ -f /usr/share/applications/pulsaros-search-hub.desktop ]; then
+        sed -i 's/^Icon=.*/Icon=view-app-grid/' /usr/share/applications/pulsaros-search-hub.desktop
     elif [ -f /usr/share/applications/spotlight-python.desktop ]; then
         sed -i 's/^Icon=.*/Icon=view-app-grid/' /usr/share/applications/spotlight-python.desktop
     elif [ -f /usr/share/applications/spotlight-gtk.desktop ]; then
@@ -2799,20 +2799,20 @@ EOI
             gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
         fi
 
-        # Ensure finder.desktop and system-settings.desktop are in favorite-apps for the dock (not org.gnome.Settings.desktop)
+        # Ensure pulsar-files.desktop and system-settings.desktop are in favorite-apps for the dock (not org.gnome.Settings.desktop)
         if [ -f /etc/dconf/db/local.d/00-pulsaros-theme ]; then
-            sed -i \"s/org.gnome.Nautilus.desktop/finder.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
+            sed -i \"s/org.gnome.Nautilus.desktop/pulsar-files.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             sed -i \"s/org.gnome.Calculator.desktop/calculator.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             sed -i \"s/org.gnome.Settings.desktop/system-settings.desktop/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             if ! grep -q \"system-settings.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
                 sed -i \"s/'es.inled.AppInstall.desktop']/'es.inled.AppInstall.desktop', 'system-settings.desktop']/g\" /etc/dconf/db/local.d/00-pulsaros-theme
             fi
-            if ! grep -q \"finder.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
-                sed -i \"s/favorite-apps=\[/favorite-apps=\['finder.desktop', /g\" /etc/dconf/db/local.d/00-pulsaros-theme
+            if ! grep -q \"pulsar-files.desktop\" /etc/dconf/db/local.d/00-pulsaros-theme; then
+                sed -i \"s/favorite-apps=\[/favorite-apps=\['pulsar-files.desktop', /g\" /etc/dconf/db/local.d/00-pulsaros-theme
             fi
         fi
         if [ -f /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override ]; then
-            sed -i \"s/org.gnome.Nautilus.desktop/finder.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
+            sed -i \"s/org.gnome.Nautilus.desktop/pulsar-files.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
             sed -i \"s/org.gnome.Calculator.desktop/calculator.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
             sed -i \"s/org.gnome.Settings.desktop/system-settings.desktop/g\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override
             if ! grep -q \"system-settings.desktop\" /usr/share/glib-2.0/schemas/90_pulsaros.gschema.override; then
