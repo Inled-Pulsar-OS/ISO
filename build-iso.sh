@@ -2689,7 +2689,7 @@ unmount_tree "$ROOTFS_TARGET"
         $SUDO rm -f "$ROOTFS_TARGET/usr/bin/install-macos" 2>/dev/null || true
     fi
 
-    # 6b. pulsaros-symbols (Apple SF Symbols icon theme)
+    # 6b. pulsaros-symbols (Ionicons symbolic icon theme)
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-symbols" ]; then
         if [ ! -d "$PULSAR_ROOT/PKG/pulsaros-symbols/usr/share/icons/PulsarSymbols" ]; then
             bash "$PULSAR_ROOT/PKG/pulsaros-symbols/prepare-assets.sh" "$PULSAR_ROOT/PKG/pulsaros-symbols" 2>/dev/null || true
