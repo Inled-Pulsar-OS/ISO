@@ -223,3 +223,6 @@ fprintd
 
 # Realtime scheduling for PipeWire (without it pipewire/wireplumber log "RTKit error ServiceUnknown")
 rtkit
+
+# Interface font of Pulsar OS (Inter, SIL OFL): the system and apps ask for the family "Inter"
+inter-font
