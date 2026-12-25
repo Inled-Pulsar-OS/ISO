@@ -220,3 +220,6 @@ imagemagick
 inxi
 fprintd
 
+
+# Realtime scheduling for PipeWire (without it pipewire/wireplumber log "RTKit error ServiceUnknown")
+rtkit

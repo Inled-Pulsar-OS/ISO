@@ -229,3 +229,8 @@ vlc
 libwnck-3-0
 pkexec
 pipewire
+
+# Realtime scheduling for PipeWire (without it pipewire/wireplumber log "RTKit error ServiceUnknown")
+rtkit
+# GNOME Shell starts ibus-daemon (input methods); without it the shell logs "Failed to launch ibus-daemon"
+ibus
