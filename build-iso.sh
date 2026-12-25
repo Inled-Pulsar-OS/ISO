@@ -1335,8 +1335,8 @@ $pkg_name"
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/*-debug-*.pkg.tar.zst
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/*calamares*
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gnome-keybindings-*
-        # In the live ISO, install the native Next suite (Finder, System Settings,
-        # System Monitor, QuickTime / Video Player, Calculator) and retain gnome-control-center for dual settings.
+        # In the live ISO, install the native Next suite (Files, System Settings,
+        # System Monitor, Player, Calculator) and retain gnome-control-center for dual settings.
         # Remove conflicting legacy GNOME packages from /tmp/packages.
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/nautilus-*.pkg.tar.zst
         $SUDO rm -f "$ROOTFS_TARGET/tmp/packages"/gnome-system-monitor-*.pkg.tar.zst
