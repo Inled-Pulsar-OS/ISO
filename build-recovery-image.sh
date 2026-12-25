@@ -421,7 +421,7 @@ if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; 
     if [ -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
         $SUDO cp -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg"
     elif [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
-        echo "🎨 Generating blurred Tahoe wallpaper for Recovery/Live..."
+        echo "🎨 Generating blurred Pulsar wallpaper for Recovery/Live..."
         $SUDO python3 -c "
 from PIL import Image, ImageFilter
 im = Image.open('$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg').convert('RGB')
