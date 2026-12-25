@@ -80,7 +80,7 @@ broadcom-sta-dkms
 dkms
 linux-headers-amd64
 
-# Time Machine (Btrfs + Restic) Backup & Recovery
+# Flashback Machine (formerly Time Machine) (Btrfs + Restic) Backup & Recovery
 restic
 kexec-tools
 
@@ -102,7 +102,7 @@ lxterminal
 xterm
 feh
 
-# Graphic Libraries for Rust Recovery Assistant, Time Machine & FlyDrop (GTK4 / Libadwaita / Python)
+# Graphic Libraries for Rust Recovery Assistant, Flashback Machine & FlyDrop (GTK4 / Libadwaita / Python)
 libgtk-4-1
 libadwaita-1-0
 librsvg2-common

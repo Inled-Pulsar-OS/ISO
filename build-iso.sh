@@ -2014,8 +2014,8 @@ fi
 # FASE 5.5: Configuración de Aplicaciones del Sistema (Flatpak y Winboat)
 # ==============================================================================
 
-# Configure spotlight icon / Configurar el icono de spotlight a 'view-app-grid'
-echo "⚙️ Customizing Spotlight launcher..."
+# Configure the Search Hub icon / Configurar el icono de Search Hub a 'view-app-grid'
+echo "⚙️ Customizing Search Hub launcher..."
 $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
     set -e
     export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

@@ -20,7 +20,7 @@ sudo pacman -S --needed \
 
 The last two lines are only needed for `--local` builds, which compile the
 packages from the `/PKG` folder (custom Nautilus needs meson/ninja; the
-Spotlight launcher is a Rust/GTK4 app built with cargo).
+Search Hub launcher is a Rust/GTK4 app built with cargo).
 
 ### Debian / Ubuntu / Pop!_OS
 
@@ -53,8 +53,8 @@ Pulsar MOK private key is present (`ISO/assets/secureboot/pulsar-mok.key`, see
 | `fakeroot` | Build packages without real root privileges |
 | `rsync` | Sync the base chroot into the working target |
 | `jq` / `curl` / `wget` / `unzip` / `git` | Download and extract resources during build |
-| `meson` / `ninja` / `blueprint-compiler` / `gettext` / `gobject-introspection` | Build the custom Nautilus (Finder) from source (`--local`) |
-| `cargo` / `rust` | Build the native Spotlight launcher (Rust/GTK4, no Python) (`--local`) |
+| `meson` / `ninja` / `blueprint-compiler` / `gettext` / `gobject-introspection` | Build the custom Nautilus (Files) from source (`--local`) |
+| `cargo` / `rust` | Build the native Search Hub launcher (Rust/GTK4, no Python) (`--local`) |
 
 ### For QEMU testing (optional)
 

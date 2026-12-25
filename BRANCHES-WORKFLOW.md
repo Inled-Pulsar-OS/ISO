@@ -66,5 +66,5 @@ Cada imagen Live ISO (tanto las basadas en **Debian** como en **Arch Linux**, y 
 - **Reparación de cargadores de arranque rotos**: Permite reinstalar o regenerar GRUB (`grub-install`), rEFInd o reparar entradas EFI con `efibootmgr`.
 - **Acceso `chroot` instantáneo**: Incluye `arch-install-scripts` (`arch-chroot`) para montar y entrar en cualquier instalación dañada de Pulsar OS con un solo comando.
 - **Herramientas de disco**: `gparted`, `parted`, `fdisk`, `btrfs-progs`, `e2fsprogs`, `dosfstools`, `ntfs-3g`.
-- **Time Machine Recovery**: Permite restaurar copias de seguridad de Time Machine (Btrfs snapshots / Restic) directamente desde el entorno live sin tocar la partición principal.
+- **Flashback Machine Recovery** (antes Time Machine): Permite restaurar copias de seguridad de Flashback Machine (Btrfs snapshots / Restic) directamente desde el entorno live sin tocar la partición principal.
 - **Terminal con permisos root completos**: Para diagnósticos de emergencia y rescate del sistema.

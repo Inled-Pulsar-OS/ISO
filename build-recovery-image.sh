@@ -379,7 +379,7 @@ if [ "$USE_LOCAL_PKGS" = "true" ] || [ -f "$PULSAR_ROOT/PKG/pulsaros-recovery/us
         fi
     done
     if [ -d "$PULSAR_ROOT/PKG/pulsaros-timemachine" ]; then
-        echo "📂 Overriding with local Time Machine package files..."
+        echo "📂 Overriding with local Flashback Machine package files..."
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/bin/pulsaros-timemachine" "$ROOTFS_REC/usr/bin/" 2>/dev/null || true
         $SUDO mkdir -p "$ROOTFS_REC/usr/share/pulsaros-timemachine" "$ROOTFS_REC/usr/share/applications"
         $SUDO cp -rf "$PULSAR_ROOT/PKG/pulsaros-timemachine/usr/share/pulsaros-timemachine/." "$ROOTFS_REC/usr/share/pulsaros-timemachine/" 2>/dev/null || true
