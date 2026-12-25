@@ -3969,13 +3969,16 @@ canvas.save(img_path, 'PNG')
         (cd "$TMP_GRUB_STAGE/theme" && ./generate.sh -d "$ISO_STAGING/boot/grub/themes" -t window -s 1080p >/dev/null 2>&1 || true)
     fi
 
-    # Ensure clean wallpaper background.jpg without frosted glass box
-    if [ -f "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
-        if command -v magick >/dev/null 2>&1; then
-            magick "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
-        elif command -v convert >/dev/null 2>&1; then
-            convert "$SCRIPT_DIR/../PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" -quality 95 "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg" 2>/dev/null || true
-        fi
+    # Fondo de GRUB: wallpaper por defecto ya desenfocado y a 1920x1080
+    # (generado por PKG/pulsaros-grub/make-grub-background.sh; GRUB no desenfoca).
+    GRUB_BG_SRC="$SCRIPT_DIR/../PKG/pulsaros-grub/usr/share/pulsaros-grub/background.jpg"
+    if [ ! -f "$GRUB_BG_SRC" ] && [ -x "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" ]; then
+        "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" || true
+    fi
+    if [ -f "$GRUB_BG_SRC" ]; then
+        $SUDO cp -f "$GRUB_BG_SRC" "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg"
+    else
+        echo "⚠️  GRUB background not found: $GRUB_BG_SRC"
     fi
 
     # Purge any overlay assets (window.png, sidebar.png, info.png)
