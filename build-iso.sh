@@ -2678,7 +2678,7 @@ unmount_tree "$ROOTFS_TARGET"
         # Copiar SOLO xml de fondos Pulsar
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/gnome-background-properties/pulsar-backgrounds.xml" "$ROOTFS_TARGET/usr/share/gnome-background-properties/" 2>/dev/null || true
         # Copiar SOLO fondos propios
-        for bg in pulsar-os-default.jpeg pulsaros-golden-gate-background.png pulsaros-golden-gate-bg-oscuro.png; do
+        for bg in pulsar-os-default.jpeg pulsar-os-default-blurred.jpeg; do
             $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/$bg" "$ROOTFS_TARGET/usr/share/backgrounds/" 2>/dev/null || true
         done
         # Asegurar que NO quede el XML de macOS
