@@ -1,31 +1,39 @@
 name: Notify Discord
 
+# Manual only. The ISO build workflows send their own three plain messages
+# (start / failed / all good, do not download). This workflow no longer reacts
+# to releases and never announces downloads: announce the ISO by hand.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
-      version:
-        description: 'ISO version'
-        required: false
+      status:
+        description: 'Message to send'
+        required: true
+        type: choice
+        options:
+          - building
+          - failed
+          - ok
+
+permissions: {}
 
 jobs:
   notify:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Notify Discord
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          RELEASE_NAME: ${{ github.event.release.name }}
-          INPUT_VERSION: ${{ github.event.inputs.version }}
+          STATUS: ${{ github.event.inputs.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -z "$DISCORD_WEBHOOK" ] && exit 0
-          VERSION="${RELEASE_NAME:-$INPUT_VERSION}"
-          if [ -n "$VERSION" ]; then
-            ESCAPED=$(echo "$VERSION" | sed 's/"/\\"/g')
-            MSG=$(echo -e "💿 **New ISO available!**\nVersion: \`${ESCAPED}\`\n<https://github.com/Inled-Pulsar-OS/ISO/releases/latest>")
-          else
-            MSG=$(echo -e "💿 **New ISO available!**\n<https://github.com/Inled-Pulsar-OS/ISO/releases/latest>")
-          fi
-          jq -n --arg msg "$MSG" '{"content": $msg}' | \
-            curl -s -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @-
+          case "$STATUS" in
+            building) MSG="Testing ISO is being built, DO NOT DOWNLOAD" ;;
+            failed)   MSG="Failed — <${RUN_URL}>" ;;
+            ok)       MSG="All good — but DO NOT DOWNLOAD until announced" ;;
+            *) echo "::error::unknown status"; exit 1 ;;
+          esac
+          jq -n --arg msg "$MSG" '{content: $msg, allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @- || true

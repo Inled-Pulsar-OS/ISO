@@ -23,52 +23,44 @@ on:
           - rolling
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: false
 
 jobs:
   notify-start:
     name: Notify Build Started
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Send Discord Start Notification
+      # Free-text inputs end up in file names and shell commands: refuse anything odd.
+      - name: Validate inputs
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if ! printf '%s' "$INPUT_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$'; then
+            echo "::error::version may only contain letters, digits and . _ + -"
+            exit 1
+          fi
+
+      # Discord gets exactly three plain messages for an ISO build (start, failure,
+      # success). No embeds, no download links, no ISO/version names, no mentions.
+      - name: Send Discord start message
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           [ -z "$DISCORD_WEBHOOK" ] && exit 0
-          WEBHOOK_URL="$DISCORD_WEBHOOK"
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          jq -n \
-            --arg title "🚀 Pulsar OS ISO Build Started" \
-            --arg desc "Starting compilation and packaging of ISO images and Recovery SquashFS." \
-            --arg ver "${{ github.event.inputs.version }}" \
-            --arg branch "${{ github.event.inputs.branch }}" \
-            --arg release_title "${{ github.event.inputs.release_title }}" \
-            --arg actor "${{ github.actor }}" \
-            --arg run_url "$RUN_URL" \
-            '{
-              embeds: [
-                {
-                  title: $title,
-                  description: $desc,
-                  color: 3447003,
-                  fields: [
-                    { name: "📦 Version", value: $ver, inline: true },
-                    { name: "🌿 Branch", value: $branch, inline: true },
-                    { name: "🏷️ Release", value: $release_title, inline: true },
-                    { name: "👤 Triggered by", value: $actor, inline: true },
-                    { name: "📋 Editions in Queue", value: "• Debian (rEFInd) Minimal\n• Arch Linux (rEFInd) Minimal", inline: false },
-                    { name: "🔗 Real-time Progress", value: ("[View execution in GitHub Actions](" + $run_url + ")"), inline: false }
-                  ],
-                  footer: { text: "Pulsar OS Continuous Delivery" },
-                  timestamp: (now | todate)
-                }
-              ]
-            }' | curl -s -X POST "$WEBHOOK_URL" -H "Content-Type: application/json" -d @- || true
+          jq -n --arg msg "Testing ISO is being built, DO NOT DOWNLOAD" \
+            '{content: $msg, allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @- || true
 
   build:
     name: Build ISO (${{ matrix.name }})
     needs: notify-start
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     strategy:
       fail-fast: true
       matrix:
@@ -94,6 +86,9 @@ jobs:
       # 2. Build on host (for Debian)
       - name: Build Debian ISO on Host
         if: matrix.use_docker == false
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_BRANCH: ${{ github.event.inputs.branch }}
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -115,22 +110,26 @@ jobs:
             zstd \
             python3-pil \
             debian-archive-keyring
-          sudo ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch ${{ github.event.inputs.branch }} --version "${{ github.event.inputs.version }}"
+          sudo ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch "$INPUT_BRANCH" --version "$INPUT_VERSION"
 
       # 3. Build inside privileged Docker container (for Arch)
       - name: Build Arch ISO inside Docker
         if: matrix.use_docker == true
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_BRANCH: ${{ github.event.inputs.branch }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/build"
           docker run --rm --privileged \
             --cap-add=SYS_ADMIN \
             --security-opt apparmor=unconfined \
+            -e INPUT_VERSION -e INPUT_BRANCH \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             archlinux:base-devel \
             bash -c '
               pacman -Syu --noconfirm --needed archiso grub dosfstools mtools xorriso squashfs-tools btrfs-progs zstd python-pillow git binutils unzip bc imagemagick psmisc
-              ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch ${{ github.event.inputs.branch }} --version "${{ github.event.inputs.version }}"
+              ALLOW_HOST_INSTALL=true ./build-iso.sh ${{ matrix.args }} --branch "$INPUT_BRANCH" --version "$INPUT_VERSION"
             '
 
       # 4. Gather artifacts
@@ -149,44 +148,17 @@ jobs:
           path: artifacts/
           retention-days: 1
 
-      # 6. Notify Discord on Build Failure
-      - name: Notify Discord on Build Failure
-        if: failure()
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-        run: |
-          [ -z "$DISCORD_WEBHOOK" ] && exit 0
-          WEBHOOK_URL="$DISCORD_WEBHOOK"
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          jq -n \
-            --arg title "❌ ISO Build Failed (${{ matrix.name }})" \
-            --arg desc "An error occurred while compiling the ISO image." \
-            --arg edition "${{ matrix.name }}" \
-            --arg ver "${{ github.event.inputs.version }}" \
-            --arg branch "${{ github.event.inputs.branch }}" \
-            --arg run_url "$RUN_URL" \
-            '{
-              embeds: [
-                {
-                  title: $title,
-                  description: $desc,
-                  color: 15158332,
-                  fields: [
-                    { name: "⚠️ Failed Edition", value: $edition, inline: true },
-                    { name: "📦 Version", value: $ver, inline: true },
-                    { name: "🌿 Branch", value: $branch, inline: true },
-                    { name: "🔍 Error Logs", value: ("[View detailed logs in GitHub Actions](" + $run_url + ")"), inline: false }
-                  ],
-                  footer: { text: "Pulsar OS Continuous Delivery" },
-                  timestamp: (now | todate)
-                }
-              ]
-            }' | curl -s -X POST "$WEBHOOK_URL" -H "Content-Type: application/json" -d @- || true
-
   create-release:
     name: Publish Release, Upload SourceForge & Deploy Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      INPUT_VERSION: ${{ github.event.inputs.version }}
+      INPUT_BRANCH: ${{ github.event.inputs.branch }}
+      INPUT_RELEASE_TITLE: ${{ github.event.inputs.release_title }}
     steps:
       # 1. Checkout repository
       - name: Checkout repository
@@ -198,12 +170,14 @@ jobs:
         env:
           SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
           SF_USER: ${{ secrets.SF_USER }}
+          SF_PROJECT_VAR: ${{ vars.SF_PROJECT }}
+          SF_HOST_VAR: ${{ vars.SF_HOST }}
         run: |
           if [ -n "$SF_SSH_KEY" ] && [ -n "$SF_USER" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
             echo "SF_USER=$SF_USER" >> "$GITHUB_ENV"
-            echo "SF_PROJECT=${{ vars.SF_PROJECT || 'pulsaros-inled' }}" >> "$GITHUB_ENV"
-            echo "SF_HOST=${{ vars.SF_HOST || 'frs.sourceforge.net' }}" >> "$GITHUB_ENV"
+            echo "SF_PROJECT=${SF_PROJECT_VAR:-pulsaros-inled}" >> "$GITHUB_ENV"
+            echo "SF_HOST=${SF_HOST_VAR:-frs.sourceforge.net}" >> "$GITHUB_ENV"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::warning::SourceForge secrets (SF_SSH_KEY / SF_USER) are not set. Upload to SourceForge will be skipped."
@@ -223,7 +197,7 @@ jobs:
           mkdir -p dist
           find artifacts/ \( -name "*.iso" -o -name "*.squashfs" \) -exec cp -v {} dist/ \;
           cd dist
-          sha256sum *.iso *.squashfs > SHA256SUMS 2>/dev/null || sha256sum * > SHA256SUMS
+          sha256sum -- *.iso *.squashfs > SHA256SUMS 2>/dev/null || sha256sum -- * > SHA256SUMS
           echo "Files ready in dist/:"
           ls -la
 
@@ -231,8 +205,8 @@ jobs:
       - name: Generate Release Manifests
         run: |
           python3 generate-manifest.py \
-            --version "${{ github.event.inputs.version }}" \
-            --project "${{ env.SF_PROJECT || 'pulsaros-inled' }}" \
+            --version "$INPUT_VERSION" \
+            --project "${SF_PROJECT:-pulsaros-inled}" \
             --dist-dir dist \
             --output-json configs/releases.json \
             --set-latest
@@ -243,10 +217,10 @@ jobs:
       # 6. Update manifests with real hashes from built artifacts and commit
       - name: Update manifests with built-artifact hashes
         run: |
-          VERSION="${{ github.event.inputs.version }}"
+          VERSION="$INPUT_VERSION"
           VER="${VERSION%-*}"          # strip edition suffix  e.g. 0.3-beta-bittenfruit -> 0.3-beta
           EDITION="${VERSION##*-}"     # edition                e.g. 0.3-beta-bittenfruit -> bittenfruit
-          BRANCH="${{ github.event.inputs.branch }}"
+          BRANCH="$INPUT_BRANCH"
           # Default manifest branch: betas and non-stable builds are unstable
           case "$VER" in
             *beta*|*rc*|*unstable*) MANIFEST_BRANCH="unstable" ;;
@@ -269,22 +243,15 @@ jobs:
 
       # 7. Generate release notes with SourceForge download links
       - name: Generate Release Notes Body
-      # ...
         env:
           SF_CONFIGURED: ${{ steps.sfconfig.outputs.configured }}
         run: |
           {
-          cat <<'EOF'
-          Official release of **${{ github.event.inputs.release_title }}** (`${{ github.event.inputs.version }}`).
-
-          ### Included Editions
-          - **Debian (rEFInd) Minimal**: Debian-based minimal edition featuring the graphical rEFInd boot menu.
-          - **Arch Linux (rEFInd) Minimal**: Arch-based minimal edition with the modern rEFInd bootloader.
-
-          All ISO and Recovery SquashFS images are hosted on SourceForge for fast, unrestricted downloads.
-
-          ---
-          EOF
+            printf 'Official release of **%s** (`%s`).\n\n' "$INPUT_RELEASE_TITLE" "$INPUT_VERSION"
+            printf '### Included Editions\n'
+            printf '%s\n' "- **Debian (rEFInd) Minimal**: Debian-based minimal edition featuring the graphical rEFInd boot menu."
+            printf '%s\n' "- **Arch Linux (rEFInd) Minimal**: Arch-based minimal edition with the modern rEFInd bootloader."
+            printf '\nAll ISO and Recovery SquashFS images are hosted on SourceForge for fast, unrestricted downloads.\n\n---\n'
           } > body.md
           if [ "$SF_CONFIGURED" = "true" ]; then
             {
@@ -362,95 +329,26 @@ jobs:
             sftp -i ~/.ssh/sourceforge -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
               "$SF_USER@$SF_HOST"
 
-      # 11. Notify Discord on Success
-      - name: Notify Discord on Success
-        if: success()
+  notify-result:
+    name: Notify Result
+    needs: [build, create-release]
+    if: ${{ always() && (needs.build.result == 'failure' || needs.create-release.result == 'failure' || (needs.build.result == 'success' && needs.create-release.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Send Discord result message
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          RELEASE_RESULT: ${{ needs.create-release.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -z "$DISCORD_WEBHOOK" ] && exit 0
-          WEBHOOK_URL="$DISCORD_WEBHOOK"
-          SF_PROJECT="${SF_PROJECT:-pulsaros-inled}"
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          GH_RELEASE_URL="https://github.com/${{ github.repository }}/releases/tag/latest"
-          SF_URL="https://sourceforge.net/projects/${SF_PROJECT}/files/"
-          DOWNLOADS_PORTAL="https://downloads-os.inled.es"
-          
-          iso_list=""
-          squashfs_list=""
-          for f in dist/*.iso; do
-            [ -f "$f" ] || continue
-            name=$(basename "$f")
-            size=$(ls -lh "$f" | awk '{print $5}')
-            iso_list="${iso_list}• [${name}](https://downloads.sourceforge.net/project/${SF_PROJECT}/${name}) (${size})\n"
-          done
-          for f in dist/*.squashfs; do
-            [ -f "$f" ] || continue
-            name=$(basename "$f")
-            size=$(ls -lh "$f" | awk '{print $5}')
-            squashfs_list="${squashfs_list}• [${name}](https://downloads.sourceforge.net/project/${SF_PROJECT}/${name}) (${size})\n"
-          done
-
-          # Safe character clamping (Discord embed field max 1024 chars)
-          iso_list_safe=$(printf "%b" "$iso_list" | head -c 1000)
-          squashfs_list_safe=$(printf "%b" "$squashfs_list" | head -c 1000)
-
-          jq -n \
-            --arg title "🎉 Pulsar OS ISO & Recovery Images Published!" \
-            --arg desc "All ISO images and Recovery SquashFS images have been successfully built, uploaded to SourceForge, and deployed to downloads-os.inled.es." \
-            --arg ver "${{ github.event.inputs.version }}" \
-            --arg release_title "${{ github.event.inputs.release_title }}" \
-            --arg iso_files "$iso_list_safe" \
-            --arg squashfs_files "$squashfs_list_safe" \
-            --arg sf_url "$SF_URL" \
-            --arg gh_release "$GH_RELEASE_URL" \
-            --arg portal_url "$DOWNLOADS_PORTAL" \
-            --arg run_url "$RUN_URL" \
-            '{
-              embeds: [
-                {
-                  title: $title,
-                  description: $desc,
-                  color: 3066993,
-                  fields: [
-                    { name: "📦 Version", value: $ver, inline: true },
-                    { name: "🏷️ Release", value: $release_title, inline: true },
-                    { name: "💿 Published ISO Images", value: (if ($iso_files | length) > 0 then $iso_files else "ISOs uploaded to SourceForge" end), inline: false },
-                    { name: "📥 Recovery SquashFS", value: (if ($squashfs_files | length) > 0 then $squashfs_files else "SquashFS uploaded to SourceForge" end), inline: false },
-                    { name: "🌐 Links", value: ("• [Downloads Portal](" + $portal_url + ")\n• [Recovery Manifest (releases.json)](" + $portal_url + "/releases.json)\n• [ISO Catalog (isos.json)](" + $portal_url + "/isos.json)\n• [SourceForge Files](" + $sf_url + ")\n• [GitHub Release](" + $gh_release + ")\n• [View Workflow Run](" + $run_url + ")"), inline: false }
-                  ],
-                  footer: { text: "Pulsar OS Continuous Delivery" },
-                  timestamp: (now | todate)
-                }
-              ]
-            }' | curl -s -S -X POST "$WEBHOOK_URL" -H "Content-Type: application/json" -d @- || echo "⚠️ Discord webhook notification encountered an issue."
-
-      # 12. Notify Discord on Failure
-      - name: Notify Discord on Release Failure
-        if: failure()
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-        run: |
-          [ -z "$DISCORD_WEBHOOK" ] && exit 0
-          WEBHOOK_URL="$DISCORD_WEBHOOK"
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          jq -n \
-            --arg title "❌ ISO Release & Upload to SourceForge Failed" \
-            --arg desc "An error occurred while creating the GitHub release or uploading to SourceForge." \
-            --arg ver "${{ github.event.inputs.version }}" \
-            --arg run_url "$RUN_URL" \
-            '{
-              embeds: [
-                {
-                  title: $title,
-                  description: $desc,
-                  color: 15158332,
-                  fields: [
-                    { name: "📦 Version", value: $ver, inline: true },
-                    { name: "🔍 Error Logs", value: ("[View detailed logs in GitHub Actions](" + $run_url + ")"), inline: false }
-                  ],
-                  footer: { text: "Pulsar OS Continuous Delivery" },
-                  timestamp: (now | todate)
-                }
-              ]
-            }' | curl -s -X POST "$WEBHOOK_URL" -H "Content-Type: application/json" -d @- || true
+          if [ "$BUILD_RESULT" = "success" ] && [ "$RELEASE_RESULT" = "success" ]; then
+            MSG="All good — but DO NOT DOWNLOAD until announced"
+          else
+            MSG="Failed — <${RUN_URL}>"
+          fi
+          jq -n --arg msg "$MSG" '{content: $msg, allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @- || true

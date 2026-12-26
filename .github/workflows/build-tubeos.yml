@@ -17,12 +17,34 @@ on:
           - arch
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-tubeos
+  cancel-in-progress: false
 
 jobs:
+  notify-start:
+    name: Notify Build Started
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send Discord message
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MSG: "Testing ISO is being built, DO NOT DOWNLOAD"
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && exit 0
+          jq -n --arg msg "$MSG" '{content: $msg, allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @- || true
+
   build:
+    needs: notify-start
     name: Build Tube OS (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -34,11 +56,13 @@ jobs:
 
     steps:
       - name: Checkout repository
+        if: inputs.edition == 'both' || inputs.edition == matrix.name
         uses: actions/checkout@v4
         with:
           submodules: 'recursive'
 
       - name: Install host dependencies
+        if: inputs.edition == 'both' || inputs.edition == matrix.name
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -48,14 +72,33 @@ jobs:
             pacman-container jq curl wget
 
       - name: Build Tube OS ISO
+        if: inputs.edition == 'both' || inputs.edition == matrix.name
         run: |
           chmod +x tubeos/build-tubeos.sh
           ./tubeos/build-tubeos.sh ${{ matrix.args }} --local
 
       - name: Upload ISO
-        uses: softprops/action-gh-release@v2
+        if: inputs.edition == 'both' || inputs.edition == matrix.name
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: tubeos-${{ inputs.version }}
           name: "Tube OS ${{ inputs.version }} (${{ matrix.name }})"
           files: |
             build/tubeos-*.iso
+
+  notify-result:
+    name: Notify Result
+    needs: build
+    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Send Discord message
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MSG: ${{ needs.build.result == 'success' && 'All good — but DO NOT DOWNLOAD until announced' || format('Failed — <{0}/{1}/actions/runs/{2}>', github.server_url, github.repository, github.run_id) }}
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && exit 0
+          jq -n --arg msg "$MSG" '{content: $msg, allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @- || true
