@@ -2957,7 +2957,9 @@ if [ "$DISTRO" = "arch" ]; then
     echo "✂️ Running extreme Omarchy-style rootfs pruning before compression..."
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/lib/firmware/{qcom,dpaa2,mellanox,liquidio,netronome,cavium,qed,cxgb4,qlogic,bnx2,bnx2x,dvb,isdbt,v4l,s5p-mfc,mrvl,libertas,ueagle-atm,vxge,tehuti,slicoss,myricom,ene-ub6250,ess,korg,yamaha,sb16,dsp56k,keyspan,keyspan_pda,emi26,emi62,ti_3410.fw*,ti_5052.fw*,whiteheat*,cpia2,av7110,ttusb-budget} 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/{doc,man,gtk-doc,info,groff,help,gir-1.0,ibus}/* 2>/dev/null || true
-    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* "$ROOTFS_TARGET"/usr/src/* "$ROOTFS_TARGET"/usr/lib/modules/*/build "$ROOTFS_TARGET"/usr/lib/gcc* "$ROOTFS_TARGET"/usr/lib/guile* 2>/dev/null || true
+    $SUDO rm -rf "$ROOTFS_TARGET"/usr/include/* "$ROOTFS_TARGET"/usr/lib/modules/*/build "$ROOTFS_TARGET"/usr/lib/gcc* "$ROOTFS_TARGET"/usr/lib/guile* 2>/dev/null || true
+    # Keep DKMS sources (pulsaros-facetimehd-dkms): the installed system builds them on Macs.
+    $SUDO find "$ROOTFS_TARGET"/usr/src -mindepth 1 -maxdepth 1 ! -name "facetimehd*" -exec rm -rf {} + 2>/dev/null || true
     $SUDO rm -rf "$ROOTFS_TARGET"/usr/share/icons/{breeze,breeze-dark,Breeze_Light,breeze_cursors,HighContrast} 2>/dev/null || true
     $SUDO find "$ROOTFS_TARGET/usr/share/locale" -mindepth 1 -maxdepth 1 \
         ! -name 'en*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' ! -name 'it*' ! -name 'pt*' \
