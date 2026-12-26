@@ -413,8 +413,7 @@ if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
     elif [ -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" ]; then
         $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"
     else
-        echo "🌐 Downloading pulsar-os-default.jpeg wallpaper for Recovery/Live..."
-        $SUDO curl -fsSL "https://raw.githubusercontent.com/InledLabs/pulsaros-wallpapers/refs/heads/main/01-27gatepulsar.jpeg" -o "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" || true
+        echo "WARN: pulsar-os-default.jpeg not found in PKG/pulsaros-essential (no remote fallback: the old wallpaper is retired)"
     fi
 fi
 if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
