@@ -2367,7 +2367,7 @@ EOF
 
     # Prepare UFW default Pulsar OS rules, but disable ufw.service on the live ISO
     # so the live installer session is never blocked from DHCP or DNS.
-    if [ -f "$ROOTFS_TARGET/usr/bin/ufw" ]; then
+    if [ -f "$ROOTFS_TARGET/usr/bin/ufw" ] || [ -f "$ROOTFS_TARGET/usr/sbin/ufw" ]; then
         echo "🛡️ Configuring default Pulsar OS firewall rules (UFW)..."
         $SUDO "$CHROOT_BIN" "$ROOTFS_TARGET" /bin/bash -c "
             if [ -x /usr/lib/pulsaros-firewall/firewall-helper ]; then
