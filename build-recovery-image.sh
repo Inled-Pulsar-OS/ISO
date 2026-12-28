@@ -421,6 +421,8 @@ fi
 if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
     if [ -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" ]; then
         $SUDO cp -f "/usr/share/backgrounds/pulsar-os-default-blurred.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg"
+    elif "$SCRIPT_DIR/fetch-from-apt.sh" pulsaros-essential "${BRANCH:-stable}" usr/share/backgrounds/pulsar-os-default-blurred.jpeg "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default-blurred.jpeg"; then
+        echo "🎨 Blurred wallpaper taken from the published pulsaros-essential package"
     elif [ -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
         echo "🎨 Generating blurred Pulsar wallpaper for Recovery/Live..."
         $SUDO python3 -c "

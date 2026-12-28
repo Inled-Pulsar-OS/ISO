@@ -1557,6 +1557,9 @@ $pkg_name"
                 pulsaros-cloud \
                 pulsar-dmg-viewer \
                 pulsaros-whatsnew \
+                pulsaros-firewall \
+                pulsaros-hblock \
+                pulsaros-vpn \
                 gparted \
                 qt6-multimedia \
                 qt6-multimedia-gstreamer
@@ -1897,7 +1900,10 @@ EOF
                 gnome-macos-remap-wayland \
                 pulsaros-cloud \
                 pulsar-dmg-viewer \
-                pulsaros-whatsnew
+                pulsaros-whatsnew \
+                pulsaros-firewall \
+                pulsaros-hblock \
+                pulsaros-vpn
 
             apt-get install -y --allow-downgrades appinstall seafari gparted driverman 2>/dev/null || true
             apt-get --fix-broken install -y --allow-downgrades 2>/dev/null || true
