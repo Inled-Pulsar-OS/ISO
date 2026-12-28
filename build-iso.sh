@@ -1076,9 +1076,9 @@ if [ "$DISTRO" = "arch" ]; then
 Server = https://apt.inled.es/arch/
 Server = https://apt.inled.es/arch/\$arch"
     else
-        INLED_PACMAN_SERVERS="Server = https://apt.inled.es/arch/
-Server = https://apt.inled.es/arch/\$arch
-Server = https://apt.inled.es/arch/stable/\$arch"
+        INLED_PACMAN_SERVERS="Server = https://apt.inled.es/arch/stable/\$arch
+Server = https://apt.inled.es/arch/
+Server = https://apt.inled.es/arch/\$arch"
     fi
 
     # Copy the Inled keyring to chroot
@@ -1458,7 +1458,7 @@ $pkg_name"
             if [ "$BRANCH" = "unstable" ]; then
                 INLED_SERVERS_ESCAPED="Server = https://apt.inled.es/arch/unstable/\\\\\\\$arch\\\nServer = https://apt.inled.es/arch/\\\nServer = https://apt.inled.es/arch/\\\\\\\$arch"
             else
-                INLED_SERVERS_ESCAPED="Server = https://apt.inled.es/arch/\\\nServer = https://apt.inled.es/arch/\\\\\\\$arch\\\nServer = https://apt.inled.es/arch/stable/\\\\\\\$arch"
+                INLED_SERVERS_ESCAPED="Server = https://apt.inled.es/arch/stable/\\\\\\\$arch\\\nServer = https://apt.inled.es/arch/\\\nServer = https://apt.inled.es/arch/\\\\\\\$arch"
             fi
             $SUDO sed -i "/\[core\]/i \[inled\]\nSigLevel = Never\n${INLED_SERVERS_ESCAPED}\n" "$ROOTFS_TARGET/etc/pacman.conf"
         fi
