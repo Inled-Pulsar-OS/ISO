@@ -1563,10 +1563,10 @@ $pkg_name"
 
             if ! $BIG_ISO; then
                 # pulsar-windows, gaze, hidamari, sayri, scrcpy, meta se instalan al instalar el sistema a disco, no en la ISO live
-                echo 'ℹ️ [Pulsar OS Live] Apps pesadas y GNOME utilities se reservan para la instalación a disco.'
+                echo 'ℹ️ [Pulsar OS Live] Apps pesadas y GNOME utilities se reservan para la instalación a disco (pulsaros-firewall, pulsaros-hblock y pulsaros-vpn se quedan: los paneles de Ajustes dependen de ellos).'
 
                 # Ensure extra/heavy packages are stripped from the live ISO chroot
-                /usr/bin/pacman -Rdd --noconfirm pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
+                /usr/bin/pacman -Rdd --noconfirm pulsaros-meta \
                     pulsaros-flashback-machine gaze sayri scrcpy gnome-tweaks file-roller \
                     gnome-text-editor gnome-disk-utility gnome-system-monitor droidtux pulsaros-update 2>/dev/null || true
             else
@@ -1904,7 +1904,7 @@ EOF
             if ! $BIG_ISO; then
                 # pulsar-windows, gaze, hidamari, sayri, scrcpy se instalan al instalar el sistema a disco, no en la ISO live
                 echo 'ℹ️ [Pulsar OS Live Debian] Apps pesadas y GNOME utilities se reservan para la instalación a disco.'
-                dpkg --purge --force-all pulsaros-meta pulsaros-vpn pulsaros-hblock pulsaros-firewall \
+                dpkg --purge --force-all pulsaros-meta \
                     pulsaros-flashback-machine gaze sayri winboat pulsar-windows pulsar-store pulsaros-update \
                     gnome-tweaks file-roller gnome-text-editor gnome-disk-utility \
                     gnome-system-monitor gnome-logs baobab restic cifs-utils smbclient imagemagick droidtux 2>/dev/null || true
@@ -3332,10 +3332,15 @@ if [ "$BOOTLOADER" = "grub" ]; then
     if [ ! -f "$GRUB_BG_SRC" ] && [ -x "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" ]; then
         "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" || true
     fi
-    if [ -f "$GRUB_BG_SRC" ]; then
+    if [ ! -f "$GRUB_BG_SRC" ]; then
+        # CI has no PKG checkout: take the background from the published pulsaros-grub package.
+        GRUB_BG_SRC="$(mktemp --suffix=.jpg)"
+        "$SCRIPT_DIR/fetch-from-apt.sh" pulsaros-grub "$BRANCH" usr/share/pulsaros-grub/background.jpg "$GRUB_BG_SRC" || rm -f "$GRUB_BG_SRC"
+    fi
+    if [ -s "$GRUB_BG_SRC" ]; then
         $SUDO cp -f "$GRUB_BG_SRC" "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg"
     else
-        echo "⚠️  GRUB background not found: $GRUB_BG_SRC"
+        echo "⚠️  GRUB background not found (PKG checkout nor apt.inled.es)"
     fi
 
     # Purge any overlay assets (window.png, sidebar.png, info.png)
@@ -3977,10 +3982,15 @@ canvas.save(img_path, 'PNG')
     if [ ! -f "$GRUB_BG_SRC" ] && [ -x "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" ]; then
         "$SCRIPT_DIR/../PKG/pulsaros-grub/make-grub-background.sh" || true
     fi
-    if [ -f "$GRUB_BG_SRC" ]; then
+    if [ ! -f "$GRUB_BG_SRC" ]; then
+        # CI has no PKG checkout: take the background from the published pulsaros-grub package.
+        GRUB_BG_SRC="$(mktemp --suffix=.jpg)"
+        "$SCRIPT_DIR/fetch-from-apt.sh" pulsaros-grub "$BRANCH" usr/share/pulsaros-grub/background.jpg "$GRUB_BG_SRC" || rm -f "$GRUB_BG_SRC"
+    fi
+    if [ -s "$GRUB_BG_SRC" ]; then
         $SUDO cp -f "$GRUB_BG_SRC" "$ISO_STAGING/boot/grub/themes/Particle-circle-window/background.jpg"
     else
-        echo "⚠️  GRUB background not found: $GRUB_BG_SRC"
+        echo "⚠️  GRUB background not found (PKG checkout nor apt.inled.es)"
     fi
 
     # Purge any overlay assets (window.png, sidebar.png, info.png)

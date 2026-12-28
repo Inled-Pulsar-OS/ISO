@@ -410,6 +410,8 @@ $SUDO mkdir -p "$ROOTFS_REC/usr/share/backgrounds" "$ROOTFS_REC/usr/share/pulsar
 if [ ! -s "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
     if [ -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" ]; then
         $SUDO cp -f "$PULSAR_ROOT/PKG/pulsaros-essential/usr/share/backgrounds/pulsar-os-default.jpeg" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"
+    elif "$SCRIPT_DIR/fetch-from-apt.sh" pulsaros-essential "${BRANCH:-stable}" usr/share/backgrounds/pulsar-os-default.jpeg "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"; then
+        echo "🎨 Default wallpaper taken from the published pulsaros-essential package"
     elif [ -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" ]; then
         $SUDO cp -f "$ROOTFS_REC/usr/share/backgrounds/gnome/pulsar-wallpaper.png" "$ROOTFS_REC/usr/share/backgrounds/pulsar-os-default.jpeg"
     else
